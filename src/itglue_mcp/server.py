@@ -23,6 +23,7 @@ from .tools import (
     passwords,
     user_metrics,
     users,
+    visible,
 )
 
 INSTRUCTIONS = (
@@ -62,6 +63,7 @@ def create_mcp(settings: Settings) -> FastMCP:
         user_metrics,
         users,
         contacts,
+        visible,
     ):
         module.register(mcp, settings)
     return mcp

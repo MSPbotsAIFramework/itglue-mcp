@@ -225,6 +225,54 @@
    "name"
   ]
  },
+ "itglue_get_contact": {
+  "params": [
+   "id",
+   "organization_id",
+   "page_number",
+   "page_size"
+  ],
+  "required": [
+   "id",
+   "organization_id"
+  ]
+ },
+ "itglue_get_document_folder": {
+  "params": [
+   "id",
+   "organization_id",
+   "page_number",
+   "page_size"
+  ],
+  "required": [
+   "id",
+   "organization_id"
+  ]
+ },
+ "itglue_get_organization_contact": {
+  "params": [
+   "id",
+   "organization_id",
+   "page_number",
+   "page_size"
+  ],
+  "required": [
+   "id",
+   "organization_id"
+  ]
+ },
+ "itglue_get_organization_location": {
+  "params": [
+   "id",
+   "organization_id",
+   "page_number",
+   "page_size"
+  ],
+  "required": [
+   "id",
+   "organization_id"
+  ]
+ },
  "itglue_health_check": {
   "params": [],
   "required": []
