@@ -140,7 +140,7 @@ def _expected_path(op):
     path = op["path"]
     for p in op["params"]:
         if p["loc"] == "path":
-            path = path.replace("{" + p["wire"] + "}", quote(str(_val(p)), safe=""))
+            path = path.replace("{" + p["wire"] + "}", quote(str(_val(p)), safe="/" if p.get("slash") else ""))
     return EXPECT(path)
 
 
@@ -157,6 +157,9 @@ async def test_tool(name):
     assert req.method == op["method"]
     assert req.url.path == _expected_path(op)
     for p in op["params"]:
+        if p["loc"] == "header":
+            assert req.headers[p["wire"]] == str(_val(p)), p["wire"]
+            continue
         if p["loc"] != "query":
             continue
         v = _val(p)
