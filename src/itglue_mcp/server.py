@@ -42,7 +42,7 @@ INSTRUCTIONS = (
 )
 
 
-def create_mcp(settings: Settings) -> FastMCP:
+def create_mcp(settings: Settings, check_grant=None) -> FastMCP:
     mcp = EnvelopeFastMCP(
         name="itglue-mcp",
         instructions=INSTRUCTIONS,
@@ -66,6 +66,18 @@ def create_mcp(settings: Settings) -> FastMCP:
         visible,
     ):
         module.register(mcp, settings)
+
+    from .api import GeneratedOpsClient
+    from .credentials import current
+    from .tools import generated
+
+    def client_factory():
+        creds = current()
+        return GeneratedOpsClient(creds, settings) if creds is not None else None
+
+    # Spec-generated tools: ordinary reads only by default; restricted reads, writes and high-risk
+    # operations are registered only when the server is given a grant gate (check_grant).
+    generated.register(mcp, client_factory, check_grant=check_grant, existing={t.name for t in mcp._tool_manager.list_tools()})
     return mcp
 
 

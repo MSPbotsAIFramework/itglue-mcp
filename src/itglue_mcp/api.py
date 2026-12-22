@@ -111,6 +111,7 @@ class ITGlueClient:
         *,
         params: dict[str, Any] | None = None,
         body: Any = None,
+        retry: bool = True,
     ) -> dict[str, Any] | None:
         deadline = time.monotonic() + self._settings.call_budget_seconds
         headers = {"Content-Type": JSONAPI} if body is not None else None
@@ -120,7 +121,7 @@ class ITGlueClient:
             try:
                 response = await self._http.request(method, path, params=clean, json=body, headers=headers)
             except httpx.TimeoutException as exc:
-                if attempt < self._settings.max_retries and time.monotonic() + 1 < deadline:
+                if retry and attempt < self._settings.max_retries and time.monotonic() + 1 < deadline:
                     attempt += 1
                     await asyncio.sleep(min(2.0**attempt, MAX_BACKOFF))
                     continue
@@ -128,7 +129,7 @@ class ITGlueClient:
             except httpx.HTTPError as exc:
                 raise ApiError("upstream_error", f"Could not reach IT Glue: {type(exc).__name__}.", True) from exc
 
-            if response.status_code in RETRY_STATUSES and attempt < self._settings.max_retries:
+            if retry and response.status_code in RETRY_STATUSES and attempt < self._settings.max_retries:
                 wait = _retry_after(response, attempt + 1)
                 if time.monotonic() + wait < deadline:
                     attempt += 1
@@ -155,6 +156,30 @@ class ITGlueClient:
 
     async def delete(self, path: str, body: Any = None) -> dict[str, Any] | None:
         return await self.request("DELETE", path, body=body)
+
+
+class GeneratedOpsError(Exception):
+    """Error carrier for spec-generated tools (they read ``status_code``)."""
+
+    def __init__(self, status_code: int, message: str):
+        super().__init__(message)
+        self.status_code = status_code
+
+
+class GeneratedOpsClient:
+    """Adapter used by the spec-generated tools: one short-lived ITGlueClient per call; only GET is retried."""
+
+    def __init__(self, creds: Credentials, settings: Settings, transport: httpx.AsyncBaseTransport | None = None):
+        self._creds, self._settings, self._transport = creds, settings, transport
+
+    async def request(self, method: str, path: str, *, params: dict[str, Any] | None = None, json_body: Any = None, **_: Any):
+        if self._creds.header_error:
+            raise GeneratedOpsError(400, self._creds.header_error)
+        try:
+            async with ITGlueClient(self._creds, self._settings, self._transport) as client:
+                return await client.request(method, path, params=params, body=json_body, retry=method.upper() == "GET")
+        except ApiError as exc:
+            raise GeneratedOpsError(exc.status or 502, exc.message) from exc
 
 
 # ---- JSON:API helpers -------------------------------------------------------

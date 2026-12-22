@@ -7,6 +7,10 @@ from itglue_mcp import credentials
 from itglue_mcp.config import Settings
 from itglue_mcp.server import create_app
 
+from itglue_mcp.tools.generated_ops import OPS
+
+# default tools/list: the 47 hand-written tools plus the ordinary generated reads (nothing gated)
+GENERATED_READS = sum(1 for o in OPS if o["cls"] == "read")
 LIST = {"jsonrpc": "2.0", "id": 1, "method": "tools/list"}
 HEADERS = {"Accept": "application/json, text/event-stream", "Content-Type": "application/json"}
 
@@ -51,7 +55,7 @@ def test_malformed_region_or_base_url_does_not_block_initialize_or_tools_list(cl
     assert client.post("/mcp", json=INIT, headers=h).status_code == 200
     r = client.post("/mcp", json=LIST, headers=h)
     assert r.status_code == 200
-    assert len(r.json()["result"]["tools"]) == 47
+    assert len(r.json()["result"]["tools"]) == 47 + GENERATED_READS
 
 
 @pytest.mark.parametrize("key", ["", "   "])
@@ -65,7 +69,7 @@ def test_tools_list_is_stateless(client):
     h = {**HEADERS, "x-itglue-api-key": "k"}
     r = client.post("/mcp", json=LIST, headers=h)
     assert r.status_code == 200
-    assert len(r.json()["result"]["tools"]) == 47
+    assert len(r.json()["result"]["tools"]) == 47 + GENERATED_READS
 
 
 @pytest.mark.parametrize(

@@ -5,6 +5,8 @@
 import json
 from pathlib import Path
 
+from itglue_mcp.tools.generated_ops import OPS
+
 BASELINE = json.loads((Path(__file__).parent / "fixtures" / "tools_baseline.json").read_text())
 
 
@@ -13,7 +15,9 @@ async def _tools(mcp):
 
 
 async def test_tool_names_match_baseline(mcp):
-    assert set(await _tools(mcp)) == set(BASELINE)
+    # default (no grant gate): hand-written tools + ordinary generated reads only
+    generated_reads = {o["name"] for o in OPS if o["cls"] == "read"}
+    assert set(await _tools(mcp)) == set(BASELINE) | generated_reads
 
 
 async def test_parameters_are_backward_compatible(mcp):
