@@ -1,7 +1,7 @@
 """Registrar for spec-generated tools (see generated_ops.py).
 
-Ordinary reads are plain read-only tools; the others are NOT registered at all unless the server
-passes a check_grant callable (the grant gate). restricted_read / write / high_risk tools carry
+Every generated tool (reads included) is NOT registered at all unless the server
+passes a check_grant callable (the grant gate). All classes carry
 _meta.requiresExplicitGrant=true and refuse to run unless check_grant(tool_name) is True;
 write and high_risk tools additionally need confirm=true. Responses are trimmed.
 """
@@ -87,7 +87,7 @@ def _ptype(p):
 
 
 def _build_fn(op, client_factory, check_grant):
-    gated = op["cls"] != "read"
+    gated = True  # every generated tool is off by default (lead supplement 2026-12-22 11:45), reads included
     confirm_needed = op["cls"] in ("write", "high_risk")
     sig = []
     for p in op["params"]:
@@ -186,11 +186,11 @@ def register(mcp, client_factory, *, check_grant=None, existing=()):
     for op in OPS:
         if op["name"] in existing:
             continue
-        if op["cls"] != "read" and check_grant is None:
-            continue  # restricted reads / writes / high-risk are only registered behind a grant gate
-        gated = op["cls"] != "read"
+        if check_grant is None:
+            continue  # all generated tools (reads too) are only registered behind the grant gate
+        gated = True
         meta = {"category": "generated", "tags": ["generated", op["cls"]], "requiresExplicitGrant": gated}
-        note = {"read": "", "restricted_read": " [restricted read: needs explicit grant]",
+        note = {"read": " [needs explicit grant]", "restricted_read": " [restricted read: needs explicit grant]",
                 "write": " [write: needs explicit grant + confirm=true]",
                 "high_risk": " [high risk: needs explicit grant + confirm=true]"}[op["cls"]]
         mcp.add_tool(

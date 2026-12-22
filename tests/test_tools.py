@@ -15,9 +15,8 @@ async def _tools(mcp):
 
 
 async def test_tool_names_match_baseline(mcp):
-    # default (no grant gate): hand-written tools + ordinary generated reads only
-    generated_reads = {o["name"] for o in OPS if o["cls"] == "read"}
-    assert set(await _tools(mcp)) == set(BASELINE) | generated_reads
+    # default (no grant gate): hand-written tools only (generated tools are default-off)
+    assert set(await _tools(mcp)) == set(BASELINE)
 
 
 async def test_parameters_are_backward_compatible(mcp):
