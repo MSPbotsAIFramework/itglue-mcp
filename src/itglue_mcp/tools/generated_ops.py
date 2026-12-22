@@ -253,7 +253,7 @@ OPS = [{'name': 'itglue_get_users',
               'desc': 'The resource id of the parent resource.'}],
   'body': {'kind': 'json',
            'req': True,
-           'desc': 'JSON object body. Documented fields (* = required): data..type*, data..attributes.id*',
+           'desc': 'JSON object body. Documented fields (* = required): data[].type*, data[].attributes.id*',
            'ct': 'application/vnd.api+json'},
   'oid': 'delete_by_resource_type_by_resource_id_attachments'},
  {'name': 'itglue_get_by_resource_type_by_resource_id_attachments_by_id',
@@ -418,10 +418,10 @@ OPS = [{'name': 'itglue_get_users',
   'params': [],
   'body': {'kind': 'json',
            'req': True,
-           'desc': 'JSON object body. Documented fields (* = required): data..type*, data..attributes.id, '
-                   'data..attributes.organization_id, data..attributes.assignee_id, data..attributes.name, data..attributes.description, '
-                   'data..attributes.completed, data..attributes.due_date, data..attributes.restricted, '
-                   'data..attributes.checklist_template_id',
+           'desc': 'JSON object body. Documented fields (* = required): data[].type*, data[].attributes.id, '
+                   'data[].attributes.organization_id, data[].attributes.assignee_id, data[].attributes.name, data[].attributes.description, '
+                   'data[].attributes.completed, data[].attributes.due_date, data[].attributes.restricted, '
+                   'data[].attributes.checklist_template_id',
            'ct': 'application/vnd.api+json'},
   'oid': 'patch_checklists'},
  {'name': 'itglue_delete_checklists',
@@ -432,7 +432,7 @@ OPS = [{'name': 'itglue_get_users',
   'params': [],
   'body': {'kind': 'json',
            'req': True,
-           'desc': 'JSON object body. Documented fields (* = required): data..type*, data..attributes.id*',
+           'desc': 'JSON object body. Documented fields (* = required): data[].type*, data[].attributes.id*',
            'ct': 'application/vnd.api+json'},
   'oid': 'delete_checklists'},
  {'name': 'itglue_get_organizations_by_organization_id_checklists',
@@ -521,10 +521,10 @@ OPS = [{'name': 'itglue_get_users',
               'desc': 'Only required for nested relationships route'}],
   'body': {'kind': 'json',
            'req': True,
-           'desc': 'JSON object body. Documented fields (* = required): data..type*, data..attributes.id, '
-                   'data..attributes.organization_id, data..attributes.assignee_id, data..attributes.name, data..attributes.description, '
-                   'data..attributes.completed, data..attributes.due_date, data..attributes.restricted, '
-                   'data..attributes.checklist_template_id',
+           'desc': 'JSON object body. Documented fields (* = required): data[].type*, data[].attributes.id, '
+                   'data[].attributes.organization_id, data[].attributes.assignee_id, data[].attributes.name, data[].attributes.description, '
+                   'data[].attributes.completed, data[].attributes.due_date, data[].attributes.restricted, '
+                   'data[].attributes.checklist_template_id',
            'ct': 'application/vnd.api+json'},
   'oid': 'patch_organizations_by_organization_id_checklists'},
  {'name': 'itglue_delete_organizations_by_organization_id_checklists',
@@ -544,7 +544,7 @@ OPS = [{'name': 'itglue_get_users',
               'desc': 'Only required for nested relationships route'}],
   'body': {'kind': 'json',
            'req': True,
-           'desc': 'JSON object body. Documented fields (* = required): data..type*, data..attributes.id*',
+           'desc': 'JSON object body. Documented fields (* = required): data[].type*, data[].attributes.id*',
            'ct': 'application/vnd.api+json'},
   'oid': 'delete_organizations_by_organization_id_checklists'},
  {'name': 'itglue_get_checklists_by_id',
@@ -915,9 +915,9 @@ OPS = [{'name': 'itglue_get_users',
               'desc': ''}],
   'body': {'kind': 'json',
            'req': True,
-           'desc': 'JSON object body. Documented fields (* = required): data..type*, data..attributes.id, '
-                   'data..attributes.configuration_id, data..attributes.name, data..attributes.ip_address, data..attributes.mac_address, '
-                   'data..attributes.primary, data..attributes.notes',
+           'desc': 'JSON object body. Documented fields (* = required): data[].type*, data[].attributes.id, '
+                   'data[].attributes.configuration_id, data[].attributes.name, data[].attributes.ip_address, data[].attributes.mac_address, '
+                   'data[].attributes.primary, data[].attributes.notes',
            'ct': 'application/vnd.api+json'},
   'oid': 'patch_configuration_interfaces'},
  {'name': 'itglue_get_configuration_statuses',
@@ -1334,12 +1334,12 @@ OPS = [{'name': 'itglue_get_users',
                    'data.attributes.installed_by, data.attributes.purchased_by, data.attributes.purchased_at, '
                    'data.attributes.warranty_expires_at, data.attributes.mitp_device_expiration_date, '
                    'data.attributes.mitp_end_of_life_date, data.attributes.installed_at, data.attributes.restricted, '
-                   'data.attributes.archived, data.relationships.configuration_interfaces.data..type*, '
-                   'data.relationships.configuration_interfaces.data..attributes.name, '
-                   'data.relationships.configuration_interfaces.data..attributes.ip_address, '
-                   'data.relationships.configuration_interfaces.data..attributes.mac_address, '
-                   'data.relationships.configuration_interfaces.data..attributes.primary, '
-                   'data.relationships.configuration_interfaces.data..attributes.notes',
+                   'data.attributes.archived, data.relationships.configuration_interfaces.data[].type*, '
+                   'data.relationships.configuration_interfaces.data[].attributes.name, '
+                   'data.relationships.configuration_interfaces.data[].attributes.ip_address, '
+                   'data.relationships.configuration_interfaces.data[].attributes.mac_address, '
+                   'data.relationships.configuration_interfaces.data[].attributes.primary, '
+                   'data.relationships.configuration_interfaces.data[].attributes.notes',
            'ct': 'application/vnd.api+json'},
   'oid': 'post_configurations'},
  {'name': 'itglue_patch_configurations',
@@ -1495,16 +1495,16 @@ OPS = [{'name': 'itglue_get_users',
               'desc': ''}],
   'body': {'kind': 'json',
            'req': True,
-           'desc': 'JSON object body. Documented fields (* = required): data..type*, data..attributes.id, '
-                   'data..attributes.organization_id, data..attributes.configuration_type_id, data..attributes.configuration_status_id, '
-                   'data..attributes.location_id, data..attributes.contact_id, data..attributes.manufacturer_id, '
-                   'data..attributes.model_id, data..attributes.operating_system_id, data..attributes.operating_system_notes, '
-                   'data..attributes.name, data..attributes.notes, data..attributes.hostname, data..attributes.primary_ip, '
-                   'data..attributes.mac_address, data..attributes.default_gateway, data..attributes.serial_number, '
-                   'data..attributes.asset_tag, data..attributes.position, data..attributes.installed_by, data..attributes.purchased_by, '
-                   'data..attributes.purchased_at, data..attributes.warranty_expires_at, data..attributes.mitp_device_expiration_date, '
-                   'data..attributes.mitp_end_of_life_date, data..attributes.installed_at, data..attributes.restricted, '
-                   'data..attributes.archived',
+           'desc': 'JSON object body. Documented fields (* = required): data[].type*, data[].attributes.id, '
+                   'data[].attributes.organization_id, data[].attributes.configuration_type_id, data[].attributes.configuration_status_id, '
+                   'data[].attributes.location_id, data[].attributes.contact_id, data[].attributes.manufacturer_id, '
+                   'data[].attributes.model_id, data[].attributes.operating_system_id, data[].attributes.operating_system_notes, '
+                   'data[].attributes.name, data[].attributes.notes, data[].attributes.hostname, data[].attributes.primary_ip, '
+                   'data[].attributes.mac_address, data[].attributes.default_gateway, data[].attributes.serial_number, '
+                   'data[].attributes.asset_tag, data[].attributes.position, data[].attributes.installed_by, data[].attributes.purchased_by, '
+                   'data[].attributes.purchased_at, data[].attributes.warranty_expires_at, data[].attributes.mitp_device_expiration_date, '
+                   'data[].attributes.mitp_end_of_life_date, data[].attributes.installed_at, data[].attributes.restricted, '
+                   'data[].attributes.archived',
            'ct': 'application/vnd.api+json'},
   'oid': 'patch_configurations'},
  {'name': 'itglue_delete_configurations',
@@ -1661,7 +1661,7 @@ OPS = [{'name': 'itglue_get_users',
               'desc': ''}],
   'body': {'kind': 'json',
            'req': True,
-           'desc': 'JSON object body. Documented fields (* = required): data..type*, data..attributes.id*',
+           'desc': 'JSON object body. Documented fields (* = required): data[].type*, data[].attributes.id*',
            'ct': 'application/vnd.api+json'},
   'oid': 'delete_configurations'},
  {'name': 'itglue_get_organizations_by_organization_id_configurations',
@@ -1897,12 +1897,12 @@ OPS = [{'name': 'itglue_get_users',
                    'data.attributes.installed_by, data.attributes.purchased_by, data.attributes.purchased_at, '
                    'data.attributes.warranty_expires_at, data.attributes.mitp_device_expiration_date, '
                    'data.attributes.mitp_end_of_life_date, data.attributes.installed_at, data.attributes.restricted, '
-                   'data.attributes.archived, data.relationships.configuration_interfaces.data..type*, '
-                   'data.relationships.configuration_interfaces.data..attributes.name, '
-                   'data.relationships.configuration_interfaces.data..attributes.ip_address, '
-                   'data.relationships.configuration_interfaces.data..attributes.mac_address, '
-                   'data.relationships.configuration_interfaces.data..attributes.primary, '
-                   'data.relationships.configuration_interfaces.data..attributes.notes',
+                   'data.attributes.archived, data.relationships.configuration_interfaces.data[].type*, '
+                   'data.relationships.configuration_interfaces.data[].attributes.name, '
+                   'data.relationships.configuration_interfaces.data[].attributes.ip_address, '
+                   'data.relationships.configuration_interfaces.data[].attributes.mac_address, '
+                   'data.relationships.configuration_interfaces.data[].attributes.primary, '
+                   'data.relationships.configuration_interfaces.data[].attributes.notes',
            'ct': 'application/vnd.api+json'},
   'oid': 'post_organizations_by_organization_id_configurations'},
  {'name': 'itglue_delete_organizations_by_organization_id_configurations',
@@ -2068,7 +2068,7 @@ OPS = [{'name': 'itglue_get_users',
               'desc': ''}],
   'body': {'kind': 'json',
            'req': True,
-           'desc': 'JSON object body. Documented fields (* = required): data..type*, data..attributes.id*',
+           'desc': 'JSON object body. Documented fields (* = required): data[].type*, data[].attributes.id*',
            'ct': 'application/vnd.api+json'},
   'oid': 'delete_organizations_by_organization_id_configurations'},
  {'name': 'itglue_patch_configurations_by_id',
@@ -2454,9 +2454,9 @@ OPS = [{'name': 'itglue_get_users',
            'desc': 'JSON object body. Documented fields (* = required): data.type*, data.attributes.id, data.attributes.organization_id*, '
                    'data.attributes.contact_type_id, data.attributes.location_id, data.attributes.first_name, data.attributes.last_name, '
                    'data.attributes.title, data.attributes.important, data.attributes.notes, data.attributes.restricted, '
-                   'data.contact_emails..value*, data.contact_emails..label_name*, data.contact_emails..primary, '
-                   'data.contact_phones..value*, data.contact_phones..label_name*, data.contact_phones..extension, '
-                   'data.contact_phones..primary, data.contact_phones..label_type',
+                   'data.contact_emails[].value*, data.contact_emails[].label_name*, data.contact_emails[].primary, '
+                   'data.contact_phones[].value*, data.contact_phones[].label_name*, data.contact_phones[].extension, '
+                   'data.contact_phones[].primary, data.contact_phones[].label_type',
            'ct': 'application/vnd.api+json'},
   'oid': 'post_contacts'},
  {'name': 'itglue_patch_contacts',
@@ -2557,10 +2557,10 @@ OPS = [{'name': 'itglue_get_users',
               'desc': ''}],
   'body': {'kind': 'json',
            'req': True,
-           'desc': 'JSON object body. Documented fields (* = required): data..type*, data..attributes.id, '
-                   'data..attributes.organization_id, data..attributes.contact_type_id, data..attributes.location_id, '
-                   'data..attributes.first_name, data..attributes.last_name, data..attributes.title, data..attributes.important, '
-                   'data..attributes.notes, data..attributes.restricted',
+           'desc': 'JSON object body. Documented fields (* = required): data[].type*, data[].attributes.id, '
+                   'data[].attributes.organization_id, data[].attributes.contact_type_id, data[].attributes.location_id, '
+                   'data[].attributes.first_name, data[].attributes.last_name, data[].attributes.title, data[].attributes.important, '
+                   'data[].attributes.notes, data[].attributes.restricted',
            'ct': 'application/vnd.api+json'},
   'oid': 'patch_contacts'},
  {'name': 'itglue_delete_contacts',
@@ -2662,7 +2662,7 @@ OPS = [{'name': 'itglue_get_users',
               'desc': ''}],
   'body': {'kind': 'json',
            'req': True,
-           'desc': 'JSON object body. Documented fields (* = required): data..type*, data..attributes.id*',
+           'desc': 'JSON object body. Documented fields (* = required): data[].type*, data[].attributes.id*',
            'ct': 'application/vnd.api+json'},
   'oid': 'delete_contacts'},
  {'name': 'itglue_get_organizations_by_organization_id_contacts',
@@ -2838,9 +2838,9 @@ OPS = [{'name': 'itglue_get_users',
            'desc': 'JSON object body. Documented fields (* = required): data.type*, data.attributes.id, data.attributes.organization_id*, '
                    'data.attributes.contact_type_id, data.attributes.location_id, data.attributes.first_name, data.attributes.last_name, '
                    'data.attributes.title, data.attributes.important, data.attributes.notes, data.attributes.restricted, '
-                   'data.contact_emails..value*, data.contact_emails..label_name*, data.contact_emails..primary, '
-                   'data.contact_phones..value*, data.contact_phones..label_name*, data.contact_phones..extension, '
-                   'data.contact_phones..primary, data.contact_phones..label_type',
+                   'data.contact_emails[].value*, data.contact_emails[].label_name*, data.contact_emails[].primary, '
+                   'data.contact_phones[].value*, data.contact_phones[].label_name*, data.contact_phones[].extension, '
+                   'data.contact_phones[].primary, data.contact_phones[].label_type',
            'ct': 'application/vnd.api+json'},
   'oid': 'post_organizations_by_organization_id_contacts'},
  {'name': 'itglue_delete_organizations_by_organization_id_contacts',
@@ -2951,7 +2951,7 @@ OPS = [{'name': 'itglue_get_users',
               'desc': ''}],
   'body': {'kind': 'json',
            'req': True,
-           'desc': 'JSON object body. Documented fields (* = required): data..type*, data..attributes.id*',
+           'desc': 'JSON object body. Documented fields (* = required): data[].type*, data[].attributes.id*',
            'ct': 'application/vnd.api+json'},
   'oid': 'delete_organizations_by_organization_id_contacts'},
  {'name': 'itglue_get_contacts_by_id',
@@ -3012,9 +3012,9 @@ OPS = [{'name': 'itglue_get_users',
            'desc': 'JSON object body. Documented fields (* = required): data.type*, data.attributes.id, data.attributes.organization_id, '
                    'data.attributes.contact_type_id, data.attributes.location_id, data.attributes.first_name, data.attributes.last_name, '
                    'data.attributes.title, data.attributes.important, data.attributes.notes, data.attributes.restricted, '
-                   'data.contact_emails..value*, data.contact_emails..label_name*, data.contact_emails..primary, '
-                   'data.contact_phones..value*, data.contact_phones..label_name*, data.contact_phones..extension, '
-                   'data.contact_phones..primary, data.contact_phones..label_type',
+                   'data.contact_emails[].value*, data.contact_emails[].label_name*, data.contact_emails[].primary, '
+                   'data.contact_phones[].value*, data.contact_phones[].label_name*, data.contact_phones[].extension, '
+                   'data.contact_phones[].primary, data.contact_phones[].label_type',
            'ct': 'application/vnd.api+json'},
   'oid': 'patch_contacts_by_id'},
  {'name': 'itglue_delete_contacts_by_id',
@@ -3111,9 +3111,9 @@ OPS = [{'name': 'itglue_get_users',
            'desc': 'JSON object body. Documented fields (* = required): data.type*, data.attributes.id, data.attributes.organization_id, '
                    'data.attributes.contact_type_id, data.attributes.location_id, data.attributes.first_name, data.attributes.last_name, '
                    'data.attributes.title, data.attributes.important, data.attributes.notes, data.attributes.restricted, '
-                   'data.contact_emails..value*, data.contact_emails..label_name*, data.contact_emails..primary, '
-                   'data.contact_phones..value*, data.contact_phones..label_name*, data.contact_phones..extension, '
-                   'data.contact_phones..primary, data.contact_phones..label_type',
+                   'data.contact_emails[].value*, data.contact_emails[].label_name*, data.contact_emails[].primary, '
+                   'data.contact_phones[].value*, data.contact_phones[].label_name*, data.contact_phones[].extension, '
+                   'data.contact_phones[].primary, data.contact_phones[].label_type',
            'ct': 'application/vnd.api+json'},
   'oid': 'patch_organizations_by_organization_id_contacts_by_id'},
  {'name': 'itglue_delete_organizations_by_organization_id_contacts_by_id',
@@ -3307,7 +3307,7 @@ OPS = [{'name': 'itglue_get_users',
               'desc': 'The resource id of the parent resource.'}],
   'body': {'kind': 'json',
            'req': True,
-           'desc': 'JSON object body. Documented fields (* = required): data..type*, data..attributes.id*',
+           'desc': 'JSON object body. Documented fields (* = required): data[].type*, data[].attributes.id*',
            'ct': 'application/vnd.api+json'},
   'oid': 'delete_by_resource_type_by_resource_id_related_items'},
  {'name': 'itglue_patch_by_resource_type_by_resource_id_related_items_by_id',
@@ -3568,7 +3568,7 @@ OPS = [{'name': 'itglue_get_users',
               'desc': ''}],
   'body': {'kind': 'json',
            'req': True,
-           'desc': 'JSON object body. Documented fields (* = required): data..type*, data..attributes.id*',
+           'desc': 'JSON object body. Documented fields (* = required): data[].type*, data[].attributes.id*',
            'ct': 'application/vnd.api+json'},
   'oid': 'delete_organizations_by_organization_id_document_folders'},
  {'name': 'itglue_get_organizations_by_organization_id_document_fol_116e9f',
@@ -3673,9 +3673,9 @@ OPS = [{'name': 'itglue_get_users',
               'desc': ''}],
   'body': {'kind': 'json',
            'req': True,
-           'desc': 'JSON object body. Documented fields (* = required): data..type*, data..attributes.id, '
-                   'data..attributes.organization_id, data..attributes.name, data..attributes.parent_id, data..attributes.restricted, '
-                   'data..attributes.my_glue',
+           'desc': 'JSON object body. Documented fields (* = required): data[].type*, data[].attributes.id, '
+                   'data[].attributes.organization_id, data[].attributes.name, data[].attributes.parent_id, data[].attributes.restricted, '
+                   'data[].attributes.my_glue',
            'ct': 'application/vnd.api+json'},
   'oid': 'patch_document_folders'},
  {'name': 'itglue_get_organizations_by_organization_id_documents',
@@ -3771,7 +3771,7 @@ OPS = [{'name': 'itglue_get_users',
            'desc': 'JSON object body. Documented fields (* = required): data.type*, data.attributes.id, data.attributes.organization_id*, '
                    'data.attributes.name*, data.attributes.restricted, data.attributes.archived, data.attributes.public, '
                    'data.attributes.is_uploaded, data.attributes.document_folder_id, data.attributes.my_glue, '
-                   'data.relationships.attachments.data..type*, data.relationships.attachments.data..attributes.attachment*',
+                   'data.relationships.attachments.data[].type*, data.relationships.attachments.data[].attributes.attachment*',
            'ct': 'application/vnd.api+json'},
   'oid': 'post_organizations_by_organization_id_documents'},
  {'name': 'itglue_delete_organizations_by_organization_id_documents',
@@ -3795,7 +3795,7 @@ OPS = [{'name': 'itglue_get_users',
            'desc': 'JSON object body. Documented fields (* = required): data.type*, data.attributes.id, data.attributes.organization_id, '
                    'data.attributes.name, data.attributes.restricted, data.attributes.archived, data.attributes.public, '
                    'data.attributes.is_uploaded, data.attributes.document_folder_id, data.attributes.my_glue, '
-                   'data.relationships.attachments.data..type*, data.relationships.attachments.data..attributes.attachment*',
+                   'data.relationships.attachments.data[].type*, data.relationships.attachments.data[].attributes.attachment*',
            'ct': 'application/vnd.api+json'},
   'oid': 'delete_organizations_by_organization_id_documents'},
  {'name': 'itglue_get_documents_by_id',
@@ -3927,7 +3927,7 @@ OPS = [{'name': 'itglue_get_users',
            'desc': 'JSON object body. Documented fields (* = required): data.type*, data.attributes.id, data.attributes.organization_id*, '
                    'data.attributes.name*, data.attributes.restricted, data.attributes.archived, data.attributes.public, '
                    'data.attributes.is_uploaded, data.attributes.document_folder_id, data.attributes.my_glue, '
-                   'data.relationships.attachments.data..type*, data.relationships.attachments.data..attributes.attachment*',
+                   'data.relationships.attachments.data[].type*, data.relationships.attachments.data[].attributes.attachment*',
            'ct': 'application/vnd.api+json'},
   'oid': 'post_documents'},
  {'name': 'itglue_patch_documents',
@@ -3939,9 +3939,9 @@ OPS = [{'name': 'itglue_get_users',
   'params': [],
   'body': {'kind': 'json',
            'req': True,
-           'desc': 'JSON object body. Documented fields (* = required): data..type*, data..attributes.id, '
-                   'data..attributes.organization_id, data..attributes.name, data..attributes.restricted, data..attributes.archived, '
-                   'data..attributes.public, data..attributes.is_uploaded, data..attributes.document_folder_id, data..attributes.my_glue',
+           'desc': 'JSON object body. Documented fields (* = required): data[].type*, data[].attributes.id, '
+                   'data[].attributes.organization_id, data[].attributes.name, data[].attributes.restricted, data[].attributes.archived, '
+                   'data[].attributes.public, data[].attributes.is_uploaded, data[].attributes.document_folder_id, data[].attributes.my_glue',
            'ct': 'application/vnd.api+json'},
   'oid': 'patch_documents'},
  {'name': 'itglue_delete_documents',
@@ -3957,7 +3957,7 @@ OPS = [{'name': 'itglue_get_users',
            'desc': 'JSON object body. Documented fields (* = required): data.type*, data.attributes.id, data.attributes.organization_id, '
                    'data.attributes.name, data.attributes.restricted, data.attributes.archived, data.attributes.public, '
                    'data.attributes.is_uploaded, data.attributes.document_folder_id, data.attributes.my_glue, '
-                   'data.relationships.attachments.data..type*, data.relationships.attachments.data..attributes.attachment*',
+                   'data.relationships.attachments.data[].type*, data.relationships.attachments.data[].attributes.attachment*',
            'ct': 'application/vnd.api+json'},
   'oid': 'delete_documents'},
  {'name': 'itglue_patch_documents_by_id_publish',
@@ -4758,10 +4758,10 @@ OPS = [{'name': 'itglue_get_users',
               'desc': ''}],
   'body': {'kind': 'json',
            'req': True,
-           'desc': 'JSON object body. Documented fields (* = required): data..type*, data..attributes.id, '
-                   'data..attributes.flexible_asset_type_id, data..attributes.order, data..attributes.name, data..attributes.kind, '
-                   'data..attributes.hint, data..attributes.decimals, data..attributes.default_value, data..attributes.tag_type, '
-                   'data..attributes.required, data..attributes.use_for_title, data..attributes.expiration, data..attributes.show_in_list',
+           'desc': 'JSON object body. Documented fields (* = required): data[].type*, data[].attributes.id, '
+                   'data[].attributes.flexible_asset_type_id, data[].attributes.order, data[].attributes.name, data[].attributes.kind, '
+                   'data[].attributes.hint, data[].attributes.decimals, data[].attributes.default_value, data[].attributes.tag_type, '
+                   'data[].attributes.required, data[].attributes.use_for_title, data[].attributes.expiration, data[].attributes.show_in_list',
            'ct': 'application/vnd.api+json'},
   'oid': 'patch_flexible_asset_fields'},
  {'name': 'itglue_get_flexible_asset_types',
@@ -4858,18 +4858,18 @@ OPS = [{'name': 'itglue_get_users',
                    'data.attributes.fields.kind*, data.attributes.fields.hint, data.attributes.fields.decimals, '
                    'data.attributes.fields.default_value, data.attributes.fields.tag_type, data.attributes.fields.required, '
                    'data.attributes.fields.use_for_title, data.attributes.fields.expiration, data.attributes.fields.show_in_list, '
-                   'data.relationships.flexible_asset_fields.data..type*, '
-                   'data.relationships.flexible_asset_fields.data..attributes.order*, '
-                   'data.relationships.flexible_asset_fields.data..attributes.name*, '
-                   'data.relationships.flexible_asset_fields.data..attributes.kind*, '
-                   'data.relationships.flexible_asset_fields.data..attributes.hint, '
-                   'data.relationships.flexible_asset_fields.data..attributes.decimals, '
-                   'data.relationships.flexible_asset_fields.data..attributes.default_value, '
-                   'data.relationships.flexible_asset_fields.data..attributes.tag_type, '
-                   'data.relationships.flexible_asset_fields.data..attributes.required, '
-                   'data.relationships.flexible_asset_fields.data..attributes.use_for_title, '
-                   'data.relationships.flexible_asset_fields.data..attributes.expiration, '
-                   'data.relationships.flexible_asset_fields.data..attributes.show_in_list',
+                   'data.relationships.flexible_asset_fields.data[].type*, '
+                   'data.relationships.flexible_asset_fields.data[].attributes.order*, '
+                   'data.relationships.flexible_asset_fields.data[].attributes.name*, '
+                   'data.relationships.flexible_asset_fields.data[].attributes.kind*, '
+                   'data.relationships.flexible_asset_fields.data[].attributes.hint, '
+                   'data.relationships.flexible_asset_fields.data[].attributes.decimals, '
+                   'data.relationships.flexible_asset_fields.data[].attributes.default_value, '
+                   'data.relationships.flexible_asset_fields.data[].attributes.tag_type, '
+                   'data.relationships.flexible_asset_fields.data[].attributes.required, '
+                   'data.relationships.flexible_asset_fields.data[].attributes.use_for_title, '
+                   'data.relationships.flexible_asset_fields.data[].attributes.expiration, '
+                   'data.relationships.flexible_asset_fields.data[].attributes.show_in_list',
            'ct': 'application/vnd.api+json'},
   'oid': 'post_flexible_asset_types'},
  {'name': 'itglue_patch_flexible_asset_types_by_id',
@@ -5011,8 +5011,8 @@ OPS = [{'name': 'itglue_get_users',
   'params': [],
   'body': {'kind': 'json',
            'req': True,
-           'desc': 'JSON object body. Documented fields (* = required): data..type*, data..attributes.id, '
-                   'data..attributes.organization_id, data..attributes.restricted, data..attributes.archived, data..attributes.traits',
+           'desc': 'JSON object body. Documented fields (* = required): data[].type*, data[].attributes.id, '
+                   'data[].attributes.organization_id, data[].attributes.restricted, data[].attributes.archived, data[].attributes.traits',
            'ct': 'application/vnd.api+json'},
   'oid': 'patch_flexible_assets'},
  {'name': 'itglue_delete_flexible_assets',
@@ -5069,7 +5069,7 @@ OPS = [{'name': 'itglue_get_users',
               'desc': ''}],
   'body': {'kind': 'json',
            'req': True,
-           'desc': 'JSON object body. Documented fields (* = required): data..type*, data..attributes.id*',
+           'desc': 'JSON object body. Documented fields (* = required): data[].type*, data[].attributes.id*',
            'ct': 'application/vnd.api+json'},
   'oid': 'delete_flexible_assets'},
  {'name': 'itglue_patch_flexible_assets_by_id',
@@ -5489,11 +5489,11 @@ OPS = [{'name': 'itglue_get_users',
               'desc': ''}],
   'body': {'kind': 'json',
            'req': True,
-           'desc': 'JSON object body. Documented fields (* = required): data..type*, data..attributes.id, '
-                   'data..attributes.organization_id, data..attributes.name, data..attributes.primary, data..attributes.address_1, '
-                   'data..attributes.address_2, data..attributes.city, data..attributes.postal_code, data..attributes.region_id, '
-                   'data..attributes.country_id, data..attributes.phone, data..attributes.fax, data..attributes.notes, '
-                   'data..attributes.restricted',
+           'desc': 'JSON object body. Documented fields (* = required): data[].type*, data[].attributes.id, '
+                   'data[].attributes.organization_id, data[].attributes.name, data[].attributes.primary, data[].attributes.address_1, '
+                   'data[].attributes.address_2, data[].attributes.city, data[].attributes.postal_code, data[].attributes.region_id, '
+                   'data[].attributes.country_id, data[].attributes.phone, data[].attributes.fax, data[].attributes.notes, '
+                   'data[].attributes.restricted',
            'ct': 'application/vnd.api+json'},
   'oid': 'patch_locations'},
  {'name': 'itglue_delete_locations',
@@ -5577,7 +5577,7 @@ OPS = [{'name': 'itglue_get_users',
               'desc': ''}],
   'body': {'kind': 'json',
            'req': True,
-           'desc': 'JSON object body. Documented fields (* = required): data..type*, data..attributes.id*',
+           'desc': 'JSON object body. Documented fields (* = required): data[].type*, data[].attributes.id*',
            'ct': 'application/vnd.api+json'},
   'oid': 'delete_locations'},
  {'name': 'itglue_get_organizations_by_organization_id_locations',
@@ -5917,7 +5917,7 @@ OPS = [{'name': 'itglue_get_users',
               'desc': ''}],
   'body': {'kind': 'json',
            'req': True,
-           'desc': 'JSON object body. Documented fields (* = required): data..type*, data..attributes.id*',
+           'desc': 'JSON object body. Documented fields (* = required): data[].type*, data[].attributes.id*',
            'ct': 'application/vnd.api+json'},
   'oid': 'delete_organizations_by_organization_id_locations_by_id'},
  {'name': 'itglue_get_logs',
@@ -6130,8 +6130,8 @@ OPS = [{'name': 'itglue_get_users',
               'desc': ''}],
   'body': {'kind': 'json',
            'req': True,
-           'desc': 'JSON object body. Documented fields (* = required): data..type*, data..attributes.id, '
-                   'data..attributes.manufacturer_id, data..attributes.name',
+           'desc': 'JSON object body. Documented fields (* = required): data[].type*, data[].attributes.id, '
+                   'data[].attributes.manufacturer_id, data[].attributes.name',
            'ct': 'application/vnd.api+json'},
   'oid': 'patch_models'},
  {'name': 'itglue_get_manufacturers_by_manufacturer_id_models',
@@ -6933,10 +6933,10 @@ OPS = [{'name': 'itglue_get_users',
               'desc': ''}],
   'body': {'kind': 'json',
            'req': True,
-           'desc': 'JSON object body. Documented fields (* = required): data..type*, data..attributes.id, data..attributes.name, '
-                   'data..attributes.alert, data..attributes.description, data..attributes.organization_type_id, '
-                   'data..attributes.organization_status_id, data..attributes.quick_notes, data..attributes.short_name, '
-                   'data..attributes.parent_id',
+           'desc': 'JSON object body. Documented fields (* = required): data[].type*, data[].attributes.id, data[].attributes.name, '
+                   'data[].attributes.alert, data[].attributes.description, data[].attributes.organization_type_id, '
+                   'data[].attributes.organization_status_id, data[].attributes.quick_notes, data[].attributes.short_name, '
+                   'data[].attributes.parent_id',
            'ct': 'application/vnd.api+json'},
   'oid': 'patch_organizations'},
  {'name': 'itglue_delete_organizations',
@@ -7085,7 +7085,7 @@ OPS = [{'name': 'itglue_get_users',
               'desc': ''}],
   'body': {'kind': 'json',
            'req': True,
-           'desc': 'JSON object body. Documented fields (* = required): data..type*, data..attributes.id*',
+           'desc': 'JSON object body. Documented fields (* = required): data[].type*, data[].attributes.id*',
            'ct': 'application/vnd.api+json'},
   'oid': 'delete_organizations'},
  {'name': 'itglue_patch_organizations_by_id',
@@ -7259,7 +7259,7 @@ OPS = [{'name': 'itglue_get_users',
               'desc': ''}],
   'body': {'kind': 'json',
            'req': True,
-           'desc': 'JSON object body. Documented fields (* = required): data..type*, data..attributes.id*',
+           'desc': 'JSON object body. Documented fields (* = required): data[].type*, data[].attributes.id*',
            'ct': 'application/vnd.api+json'},
   'oid': 'delete_organizations_by_organization_id_password_folders'},
  {'name': 'itglue_get_organizations_by_organization_id_password_fol_a8c759',
@@ -7364,8 +7364,8 @@ OPS = [{'name': 'itglue_get_users',
               'desc': ''}],
   'body': {'kind': 'json',
            'req': True,
-           'desc': 'JSON object body. Documented fields (* = required): data..type*, data..attributes.id, '
-                   'data..attributes.organization_id, data..attributes.name, data..attributes.parent_id, data..attributes.restricted',
+           'desc': 'JSON object body. Documented fields (* = required): data[].type*, data[].attributes.id, '
+                   'data[].attributes.organization_id, data[].attributes.name, data[].attributes.parent_id, data[].attributes.restricted',
            'ct': 'application/vnd.api+json'},
   'oid': 'patch_password_folders'},
  {'name': 'itglue_get_passwords',
@@ -7519,12 +7519,12 @@ OPS = [{'name': 'itglue_get_users',
   'params': [],
   'body': {'kind': 'json',
            'req': True,
-           'desc': 'JSON object body. Documented fields (* = required): data..type*, data..attributes.id, '
-                   'data..attributes.organization_id, data..attributes.password_category_id, data..attributes.name, '
-                   'data..attributes.username, data..attributes.password, data..attributes.otp_secret, data..attributes.url, '
-                   'data..attributes.notes, data..attributes.password_updated_at, data..attributes.restricted, '
-                   'data..attributes.autofill_selectors, data..attributes.archived, data..attributes.is_live, '
-                   'data..attributes.generated_password_type, data..attributes.shareable',
+           'desc': 'JSON object body. Documented fields (* = required): data[].type*, data[].attributes.id, '
+                   'data[].attributes.organization_id, data[].attributes.password_category_id, data[].attributes.name, '
+                   'data[].attributes.username, data[].attributes.password, data[].attributes.otp_secret, data[].attributes.url, '
+                   'data[].attributes.notes, data[].attributes.password_updated_at, data[].attributes.restricted, '
+                   'data[].attributes.autofill_selectors, data[].attributes.archived, data[].attributes.is_live, '
+                   'data[].attributes.generated_password_type, data[].attributes.shareable',
            'ct': 'application/vnd.api+json'},
   'oid': 'patch_passwords'},
  {'name': 'itglue_delete_passwords',
@@ -7608,7 +7608,7 @@ OPS = [{'name': 'itglue_get_users',
               'desc': ''}],
   'body': {'kind': 'json',
            'req': True,
-           'desc': 'JSON object body. Documented fields (* = required): data..type*, data..attributes.id*',
+           'desc': 'JSON object body. Documented fields (* = required): data[].type*, data[].attributes.id*',
            'ct': 'application/vnd.api+json'},
   'oid': 'delete_passwords'},
  {'name': 'itglue_get_organizations_by_organization_id_passwords',
@@ -8016,7 +8016,7 @@ OPS = [{'name': 'itglue_get_users',
               'desc': ''}],
   'body': {'kind': 'json',
            'req': True,
-           'desc': 'JSON object body. Documented fields (* = required): data..type*, data..attributes.id*',
+           'desc': 'JSON object body. Documented fields (* = required): data[].type*, data[].attributes.id*',
            'ct': 'application/vnd.api+json'},
   'oid': 'delete_organizations_by_organization_id_passwords_by_id'},
  {'name': 'itglue_get_platforms',
@@ -8328,8 +8328,8 @@ OPS = [{'name': 'itglue_get_users',
               'desc': 'The resource id of the parent resource.'}],
   'body': {'kind': 'json',
            'req': True,
-           'desc': 'JSON object body. Documented fields (* = required): data..type*, data..attributes.accessor_type, '
-                   'data..attributes.accessor_id',
+           'desc': 'JSON object body. Documented fields (* = required): data[].type*, data[].attributes.accessor_type, '
+                   'data[].attributes.accessor_id',
            'ct': 'application/vnd.api+json'},
   'oid': 'patch_by_resource_type_by_resource_id_resource_accesses'},
  {'name': 'itglue_delete_by_resource_type_by_resource_id_resource_accesses',
@@ -8369,7 +8369,364 @@ OPS = [{'name': 'itglue_get_users',
               'desc': 'The resource id of the parent resource.'}],
   'body': {'kind': 'json',
            'req': True,
-           'desc': 'JSON object body. Documented fields (* = required): data..type*, data..attributes.accessor_type*, '
-                   'data..attributes.accessor_id*',
+           'desc': 'JSON object body. Documented fields (* = required): data[].type*, data[].attributes.accessor_type*, '
+                   'data[].attributes.accessor_id*',
            'ct': 'application/vnd.api+json'},
-  'oid': 'delete_by_resource_type_by_resource_id_resource_accesses'}]
+  'oid': 'delete_by_resource_type_by_resource_id_resource_accesses'},
+ {'name': 'itglue_get_configuration_full',
+  'method': 'GET',
+  'path': '/configurations/{id}',
+  'cls': 'read',
+  'summary': 'Retrieve a configuration. Returns the details of an existing configuration. The following example demonstrates a return '
+             'value for a request with the rmm_records , configuration_interfaces , and attachments parameters included:',
+  'params': [{'py': 'id',
+              'wire': 'id',
+              'loc': 'path',
+              'req': True,
+              'type': 'integer',
+              'item': None,
+              'enum': None,
+              'csv': False,
+              'desc': ''},
+             {'py': 'include',
+              'wire': 'include',
+              'loc': 'query',
+              'req': False,
+              'type': 'string',
+              'item': None,
+              'enum': ['adapters_resources',
+                       'configuration_interfaces',
+                       'rmm_records',
+                       'rmm_adapters_resources',
+                       'passwords',
+                       'attachments',
+                       'tickets',
+                       'adapters_resources_errors',
+                       'rmm_adapters_resources_errors',
+                       'active_network_glue_network_devices',
+                       'to_configuration_connections',
+                       'from_configuration_connections',
+                       'dnet_fa_remote_assets',
+                       'user_resource_accesses',
+                       'group_resource_accesses',
+                       'recent_versions',
+                       'related_items',
+                       'authorized_users'],
+              'csv': False,
+              'desc': ''}],
+  'body': None,
+  'oid': 'get_configurations_by_id'},
+ {'name': 'itglue_list_document_sections_full',
+  'method': 'GET',
+  'path': '/documents/{document_id}/relationships/sections',
+  'cls': 'read',
+  'summary': 'List all sections for a document. Returns a list of sections for the specified document, ordered by sort. Sections are '
+             'polymorphic and contain different attributes based on resource_type. For Text and Step sections, two content attri…',
+  'params': [{'py': 'document_id',
+              'wire': 'document_id',
+              'loc': 'path',
+              'req': True,
+              'type': 'integer',
+              'item': None,
+              'enum': None,
+              'csv': False,
+              'desc': 'Required for nested relationships route'},
+             {'py': 'filter_id',
+              'wire': 'filter[id]',
+              'loc': 'query',
+              'req': False,
+              'type': 'integer',
+              'item': None,
+              'enum': None,
+              'csv': False,
+              'desc': ''},
+             {'py': 'filter_resource_type',
+              'wire': 'filter[resource_type]',
+              'loc': 'query',
+              'req': False,
+              'type': 'string',
+              'item': None,
+              'enum': None,
+              'csv': False,
+              'desc': ''},
+             {'py': 'filter_document_id',
+              'wire': 'filter[document_id]',
+              'loc': 'query',
+              'req': False,
+              'type': 'integer',
+              'item': None,
+              'enum': None,
+              'csv': False,
+              'desc': ''},
+             {'py': 'sort',
+              'wire': 'sort',
+              'loc': 'query',
+              'req': False,
+              'type': 'string',
+              'item': None,
+              'enum': ['sort', 'id', 'created_at', 'updated_at'],
+              'csv': False,
+              'desc': ''}],
+  'body': None,
+  'oid': 'get_documents_by_document_id_sections'},
+ {'name': 'itglue_list_document_folders_full',
+  'method': 'GET',
+  'path': '/organizations/{organization_id}/relationships/document_folders',
+  'cls': 'read',
+  'summary': 'List all document folders for a particular organization. Returns a list of document folders for a specified organization. '
+             'Filtering by parent_id:',
+  'params': [{'py': 'organization_id',
+              'wire': 'organization_id',
+              'loc': 'path',
+              'req': True,
+              'type': 'integer',
+              'item': None,
+              'enum': None,
+              'csv': False,
+              'desc': 'Only required for nested relationships route'},
+             {'py': 'filter_id',
+              'wire': 'filter[id]',
+              'loc': 'query',
+              'req': False,
+              'type': 'integer',
+              'item': None,
+              'enum': None,
+              'csv': False,
+              'desc': ''},
+             {'py': 'filter_parent_id',
+              'wire': 'filter[parent_id]',
+              'loc': 'query',
+              'req': False,
+              'type': 'integer',
+              'item': None,
+              'enum': None,
+              'csv': False,
+              'desc': ''},
+             {'py': 'sort',
+              'wire': 'sort',
+              'loc': 'query',
+              'req': False,
+              'type': 'string',
+              'item': None,
+              'enum': ['name', 'created_at', 'updated_at'],
+              'csv': False,
+              'desc': ''},
+             {'py': 'page_number',
+              'wire': 'page[number]',
+              'loc': 'query',
+              'req': False,
+              'type': 'integer',
+              'item': None,
+              'enum': None,
+              'csv': False,
+              'desc': ''},
+             {'py': 'page_size',
+              'wire': 'page[size]',
+              'loc': 'query',
+              'req': False,
+              'type': 'integer',
+              'item': None,
+              'enum': None,
+              'csv': False,
+              'desc': ''},
+             {'py': 'with_total_documents_count',
+              'wire': 'with_total_documents_count',
+              'loc': 'query',
+              'req': False,
+              'type': 'boolean',
+              'item': None,
+              'enum': None,
+              'csv': False,
+              'desc': "When true, adds 'total-documents-count' to each folder: non-archived documents in the folder and all subfolders the "
+                      'user can see.'}],
+  'body': None,
+  'oid': 'get_organizations_by_organization_id_document_folders'},
+ {'name': 'itglue_get_flexible_asset_type_full',
+  'method': 'GET',
+  'path': '/flexible_asset_types/{id}',
+  'cls': 'read',
+  'summary': 'Retrieve a flexible asset type. Returns the details of an existing flexible asset type. The following example demonstrates a '
+             'return value for a request with the flexible_asset_fields parameter included :',
+  'params': [{'py': 'id',
+              'wire': 'id',
+              'loc': 'path',
+              'req': True,
+              'type': 'integer',
+              'item': None,
+              'enum': None,
+              'csv': False,
+              'desc': ''},
+             {'py': 'include',
+              'wire': 'include',
+              'loc': 'query',
+              'req': False,
+              'type': 'string',
+              'item': None,
+              'enum': ['flexible_asset_fields'],
+              'csv': False,
+              'desc': ''}],
+  'body': None,
+  'oid': 'get_flexible_asset_types_by_id'},
+ {'name': 'itglue_get_flexible_asset_full',
+  'method': 'GET',
+  'path': '/flexible_assets/{id}',
+  'cls': 'read',
+  'summary': 'Retrieve a flexible asset. Returns the details of an existing flexible asset. The following example demonstrates a return '
+             'value for a request with the attachments parameter included:',
+  'params': [{'py': 'id',
+              'wire': 'id',
+              'loc': 'path',
+              'req': True,
+              'type': 'integer',
+              'item': None,
+              'enum': None,
+              'csv': False,
+              'desc': ''},
+             {'py': 'include',
+              'wire': 'include',
+              'loc': 'query',
+              'req': False,
+              'type': 'string',
+              'item': None,
+              'enum': ['adapters_resources',
+                       'distinct_remote_assets',
+                       'attachments',
+                       'passwords',
+                       'user_resource_accesses',
+                       'group_resource_accesses',
+                       'recent_versions',
+                       'related_items',
+                       'authorized_users'],
+              'csv': False,
+              'desc': ''}],
+  'body': None,
+  'oid': 'get_flexible_assets_by_id'},
+ {'name': 'itglue_get_location_full',
+  'method': 'GET',
+  'path': '/locations/{id}',
+  'cls': 'read',
+  'summary': 'Retrieve a location. Returns the details of an existing location. Example return value:',
+  'params': [{'py': 'id',
+              'wire': 'id',
+              'loc': 'path',
+              'req': True,
+              'type': 'integer',
+              'item': None,
+              'enum': None,
+              'csv': False,
+              'desc': ''},
+             {'py': 'include',
+              'wire': 'include',
+              'loc': 'query',
+              'req': False,
+              'type': 'string',
+              'item': None,
+              'enum': ['adapters_resources',
+                       'attachments',
+                       'passwords',
+                       'user_resource_accesses',
+                       'group_resource_accesses',
+                       'recent_versions',
+                       'related_items',
+                       'authorized_users'],
+              'csv': False,
+              'desc': ''}],
+  'body': None,
+  'oid': 'get_locations_by_id'},
+ {'name': 'itglue_get_organization_full',
+  'method': 'GET',
+  'path': '/organizations/{id}',
+  'cls': 'read',
+  'summary': 'Retrieve an organization. Returns the details of an existing organization. Example return value:',
+  'params': [{'py': 'id',
+              'wire': 'id',
+              'loc': 'path',
+              'req': True,
+              'type': 'integer',
+              'item': None,
+              'enum': None,
+              'csv': False,
+              'desc': ''},
+             {'py': 'include',
+              'wire': 'include',
+              'loc': 'query',
+              'req': False,
+              'type': 'string',
+              'item': None,
+              'enum': ['adapters_resources', 'attachments', 'rmm_companies'],
+              'csv': False,
+              'desc': ''}],
+  'body': None,
+  'oid': 'get_organizations_by_id'},
+ {'name': 'itglue_list_password_folders_full',
+  'method': 'GET',
+  'path': '/organizations/{organization_id}/relationships/password_folders',
+  'cls': 'read',
+  'summary': 'List all password folders for a particular organization. Returns a list of password folders for a specified organization. '
+             'Filtering by parent_id:',
+  'params': [{'py': 'organization_id',
+              'wire': 'organization_id',
+              'loc': 'path',
+              'req': True,
+              'type': 'integer',
+              'item': None,
+              'enum': None,
+              'csv': False,
+              'desc': 'Only required for nested relationships route'},
+             {'py': 'filter_id',
+              'wire': 'filter[id]',
+              'loc': 'query',
+              'req': False,
+              'type': 'integer',
+              'item': None,
+              'enum': None,
+              'csv': False,
+              'desc': ''},
+             {'py': 'filter_parent_id',
+              'wire': 'filter[parent_id]',
+              'loc': 'query',
+              'req': False,
+              'type': 'integer',
+              'item': None,
+              'enum': None,
+              'csv': False,
+              'desc': ''},
+             {'py': 'sort',
+              'wire': 'sort',
+              'loc': 'query',
+              'req': False,
+              'type': 'string',
+              'item': None,
+              'enum': ['name', 'created_at', 'updated_at'],
+              'csv': False,
+              'desc': ''},
+             {'py': 'page_number',
+              'wire': 'page[number]',
+              'loc': 'query',
+              'req': False,
+              'type': 'integer',
+              'item': None,
+              'enum': None,
+              'csv': False,
+              'desc': ''},
+             {'py': 'page_size',
+              'wire': 'page[size]',
+              'loc': 'query',
+              'req': False,
+              'type': 'integer',
+              'item': None,
+              'enum': None,
+              'csv': False,
+              'desc': ''},
+             {'py': 'with_total_passwords_count',
+              'wire': 'with_total_passwords_count',
+              'loc': 'query',
+              'req': False,
+              'type': 'boolean',
+              'item': None,
+              'enum': None,
+              'csv': False,
+              'desc': "When true, adds 'total-passwords-count' to each folder: non-archived passwords the user can see in the folder and "
+                      'all subfolders the user can see.'}],
+  'body': None,
+  'oid': 'get_organizations_by_organization_id_password_folders'}]
