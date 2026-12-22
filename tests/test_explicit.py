@@ -46,7 +46,7 @@ def test_listed_only_with_the_header(rpc):
     before = tools(rpc("tools/list"))
     after = tools(rpc("tools/list", headers=OPEN))
     new = set(after) - set(before)
-    assert SECRET in new and new - {SECRET} <= {op["name"] for op in OPS} and len(new) > 200
+    assert SECRET in new and new - {SECRET} == {op["name"] for op in OPS if op["cls"] == "read"}
     assert all(after[n]["_meta"][explicit.MARK] is True for n in new)
     assert {n: after[n] for n in before} == before  # the tools in use are listed exactly as before
     assert set(tools(rpc("tools/list"))) == set(before)
@@ -62,6 +62,13 @@ def test_a_secret_is_read_only_with_the_header(rpc):
 
 
 def test_a_generated_tool_is_refused_without_the_header(rpc):
-    name = next(op["name"] for op in OPS if op["cls"] == "write")
-    assert rpc("tools/call", {"name": name, "arguments": {"confirm": True}})["isError"]
+    name = next(op["name"] for op in OPS if op["cls"] == "read")
+    assert rpc("tools/call", {"name": name, "arguments": {}})["isError"]
+    assert not rpc.sent
+
+
+@pytest.mark.parametrize("cls", ["write", "high_risk", "restricted_read"])
+def test_the_header_does_not_open_writes_or_secrets(rpc, cls):
+    for name in [op["name"] for op in OPS if op["cls"] == cls]:
+        assert rpc("tools/call", {"name": name, "arguments": {"confirm": True}}, OPEN)["isError"]
     assert not rpc.sent

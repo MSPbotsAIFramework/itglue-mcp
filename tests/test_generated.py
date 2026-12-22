@@ -16,6 +16,8 @@ from itglue_mcp.api import GeneratedOpsClient
 from itglue_mcp.config import Settings
 from itglue_mcp.credentials import Credentials
 
+
+
 class _Calls(list):
     @property
     def last(self):
@@ -122,7 +124,8 @@ def _args(op):
 
 _GRANT = {"fn": lambda n: True}
 _APP = FastMCP("t")
-G.register(_APP, FACTORY, check_grant=lambda n: _GRANT["fn"](n))
+# every class, also those the server does not register yet (G.SERVED)
+G.register(_APP, FACTORY, check_grant=lambda n: _GRANT["fn"](n), served=("read", "restricted_read", "write", "high_risk"))
 
 
 def _app(grant=lambda n: True):
