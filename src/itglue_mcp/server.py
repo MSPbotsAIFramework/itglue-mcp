@@ -17,6 +17,7 @@ from .tools import (
     configurations,
     contacts,
     documents,
+    explicit,
     flexible_assets,
     locations,
     organizations,
@@ -32,7 +33,7 @@ INSTRUCTIONS = (
     "documents and flexible assets (custom record types such as Active Directory or Wireless). "
     "Almost everything belongs to an organization, so start with search_organizations to get the "
     "organization ID. Typical flows: devices -> search_configurations; client address or phone -> "
-    "search_locations; credentials -> search_passwords then get_password; knowledge articles -> "
+    "search_locations; credentials -> search_passwords (metadata, never secrets); knowledge articles -> "
     "search_documents then get_document; custom records -> list_flexible_asset_types then "
     "search_flexible_assets, then get/create/update_flexible_asset to read or change one; call "
     "get_flexible_asset_type first to learn a type's field names before creating or updating one. "
@@ -75,14 +76,15 @@ def create_mcp(settings: Settings, check_grant=None) -> FastMCP:
         creds = current()
         return GeneratedOpsClient(creds, settings) if creds is not None else None
 
-    # Spec-generated tools: ordinary reads only by default; restricted reads, writes and high-risk
-    # operations are registered only when the server is given a grant gate (check_grant).
+    # Spec-generated tools and the one that returns stored secrets ship switched off: listed and run only for
+    # requests that ask for them (tools/explicit.py).
     generated.register(mcp, client_factory, check_grant=check_grant, existing={t.name for t in mcp._tool_manager.list_tools()})
+    explicit.install(mcp, ["get_password"])
     return mcp
 
 
 def create_app(settings: Settings) -> Starlette:
-    mcp = create_mcp(settings)
+    mcp = create_mcp(settings, check_grant=explicit.opened)
     mcp_app = mcp.streamable_http_app()
 
     async def health(_: Request) -> JSONResponse:

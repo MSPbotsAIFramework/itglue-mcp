@@ -43,7 +43,7 @@ def register(mcp: FastMCP, settings: Settings) -> None:
         description=(
             "Find password entries in IT Glue by organization, name, category, folder, URL or username. "
             "Returns metadata only (id, name, username, category, updated_at), never secrets; "
-            "use get_password to read one or update_password to rotate it."
+            "use update_password to rotate one. Reading a secret needs get_password, which an administrator turns on."
         ),
         annotations=READ,
         structured_output=False,
