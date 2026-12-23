@@ -143,3 +143,69 @@ async def test_empty_answer_to_creating_a_password_is_unknown(call):
     out = await call("create_password", organization_id=1, name="p", password="s3cr3t-x", password_folder_id=4)
     assert move.call_count == 0 and "Result unknown" in str(out) and "refused" not in str(out)
     assert "s3cr3t-x" not in str(out)
+
+
+HTML = httpx.Response(200, text="<html>oops</html>", headers={"content-type": "text/html"})
+
+
+@respx.mock
+async def test_non_json_answer_to_creating_the_document_is_unknown(call):
+    respx.post(f"{BASE}/organizations/1/relationships/documents").mock(return_value=HTML)
+    section = respx.post(f"{BASE}/documents/9/relationships/sections")
+    out = await call("create_document", organization_id=1, name="d", content="x")
+    assert section.call_count == 0 and "Result unknown" in str(out) and "may already" in str(out)
+    assert out.get("retryable") is not True
+
+
+@respx.mock
+async def test_non_json_answer_to_the_section_keeps_the_document(call):
+    respx.post(f"{BASE}/organizations/1/relationships/documents").mock(return_value=httpx.Response(201, json=DOC))
+    respx.post(f"{BASE}/documents/9/relationships/sections").mock(return_value=HTML)
+    publish = respx.patch(f"{BASE}/documents/9/publish")
+    out = await call("create_document", organization_id=1, name="d", content="x")
+    assert publish.call_count == 0 and out["document"]["id"] == "9"
+    assert out["failed_step"] == "adding the content section" and out["retryable"] is False
+    assert "may or may not have been carried out" in out["warning"]
+
+
+@respx.mock
+async def test_non_json_answer_to_publishing_keeps_document_and_section(call):
+    respx.post(f"{BASE}/organizations/1/relationships/documents").mock(return_value=httpx.Response(201, json=DOC))
+    respx.post(f"{BASE}/documents/9/relationships/sections").mock(return_value=httpx.Response(201, json=SECTION))
+    respx.patch(f"{BASE}/documents/9/publish").mock(return_value=HTML)
+    out = await call("create_document", organization_id=1, name="d", content="x")
+    assert out["document"]["id"] == "9" and out["section"]["id"] == "5"
+    assert out["failed_step"] == "publishing" and out["retryable"] is False
+    assert "may or may not have been carried out" in out["warning"]
+
+
+@respx.mock
+async def test_non_json_answer_to_a_standalone_section_is_unknown(call):
+    section = respx.post(f"{BASE}/documents/9/relationships/sections").mock(return_value=HTML)
+    out = await call("create_document_section", document_id=9, section_type="text", content="x")
+    assert section.call_count == 1 and "Result unknown" in str(out) and "may already" in str(out)
+
+
+@respx.mock
+async def test_non_json_answer_to_creating_a_password_is_unknown(call):
+    respx.post(f"{BASE}/organizations/1/relationships/passwords").mock(return_value=HTML)
+    move = respx.patch(f"{BASE}/passwords/7")
+    out = await call("create_password", organization_id=1, name="p", password="s3cr3t-x", password_folder_id=4)
+    assert move.call_count == 0 and "Result unknown" in str(out) and "s3cr3t-x" not in str(out)
+
+
+@respx.mock
+async def test_non_json_answer_to_the_password_move_keeps_the_entry(call):
+    respx.post(f"{BASE}/organizations/1/relationships/passwords").mock(return_value=httpx.Response(201, json=PASSWORD))
+    respx.patch(f"{BASE}/passwords/7").mock(return_value=HTML)
+    out = await call("create_password", organization_id=1, name="p", password="s3cr3t-x", password_folder_id=4)
+    assert out["id"] == "7" and out["failed_step"] == "moving the entry into the folder"
+    assert out["retryable"] is False and "may or may not have been carried out" in out["warning"]
+    assert "s3cr3t-x" not in str(out)
+
+
+@respx.mock
+async def test_non_json_answer_to_a_read_is_still_retryable(call):
+    respx.get(f"{BASE}/organizations/1").mock(return_value=HTML)
+    out = await call("get_organization", id="1")
+    assert "not JSON" in str(out)

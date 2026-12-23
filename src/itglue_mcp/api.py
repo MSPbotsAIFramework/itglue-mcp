@@ -197,6 +197,8 @@ class ITGlueClient:
             try:
                 return response.json()
             except ValueError as exc:
+                if write:
+                    raise unclear("IT Glue answered with a response that is not JSON") from exc
                 raise ApiError("upstream_error", "IT Glue returned a response that is not JSON.", True) from exc
 
     async def get(self, path: str, params: dict[str, Any] | None = None) -> dict[str, Any] | None:
