@@ -105,3 +105,41 @@ async def test_reads_are_still_retried(call):
     )
     out = await call("list_document_folders", organization_id=1)
     assert route.call_count == 2 and "error" not in out
+
+
+@pytest.mark.parametrize("empty", [httpx.Response(200), httpx.Response(204), httpx.Response(200, json={"data": {}})])
+@respx.mock
+async def test_empty_answer_to_creating_the_document_is_unknown(call, empty):
+    respx.post(f"{BASE}/organizations/1/relationships/documents").mock(return_value=empty)
+    section = respx.post(f"{BASE}/documents/9/relationships/sections")
+    out = await call("create_document", organization_id=1, name="d", content="x")
+    assert section.call_count == 0 and "document" not in out
+    assert "Result unknown" in str(out) and "may already" in str(out)
+
+
+@respx.mock
+async def test_empty_answer_to_the_section_keeps_the_document(call):
+    respx.post(f"{BASE}/organizations/1/relationships/documents").mock(return_value=httpx.Response(201, json=DOC))
+    respx.post(f"{BASE}/documents/9/relationships/sections").mock(return_value=httpx.Response(200))
+    publish = respx.patch(f"{BASE}/documents/9/publish")
+    out = await call("create_document", organization_id=1, name="d", content="x")
+    assert publish.call_count == 0 and out["document"]["id"] == "9"
+    assert "section" not in out and "published" not in out
+    assert out["failed_step"] == "adding the content section" and out["retryable"] is False
+    assert "may or may not have been carried out" in out["warning"] and "publish_document" in out["warning"]
+
+
+@respx.mock
+async def test_empty_answer_to_a_standalone_section_is_unknown(call):
+    respx.post(f"{BASE}/documents/9/relationships/sections").mock(return_value=httpx.Response(200))
+    out = await call("create_document_section", document_id=9, section_type="text", content="x")
+    assert "Result unknown" in str(out)
+
+
+@respx.mock
+async def test_empty_answer_to_creating_a_password_is_unknown(call):
+    respx.post(f"{BASE}/organizations/1/relationships/passwords").mock(return_value=httpx.Response(200))
+    move = respx.patch(f"{BASE}/passwords/7")
+    out = await call("create_password", organization_id=1, name="p", password="s3cr3t-x", password_folder_id=4)
+    assert move.call_count == 0 and "Result unknown" in str(out) and "refused" not in str(out)
+    assert "s3cr3t-x" not in str(out)

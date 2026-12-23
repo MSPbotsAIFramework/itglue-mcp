@@ -52,6 +52,16 @@ def is_unclear(exc: ApiError) -> bool:
     return exc.status is None or exc.status >= 500 or 300 <= exc.status < 400 or exc.status == 408
 
 
+def require_id(payload: dict[str, Any] | None, what: str) -> dict[str, Any]:
+    """The answer to a write that must return a record; an empty answer leaves the outcome unknown."""
+    data = (payload or {}).get("data")
+    if isinstance(data, list):
+        data = data[0] if data else None
+    if not isinstance(data, dict) or not data.get("id"):
+        raise unclear(f"IT Glue answered {what} with an empty response")
+    return payload  # type: ignore[return-value]
+
+
 def step_failure(exc: Exception, step: str, finish: str) -> str:
     """Text for a follow-up step that failed after an earlier step had succeeded."""
     if isinstance(exc, ApiError) and exc.status == 429:

@@ -241,7 +241,8 @@ def register(mcp: FastMCP, settings: Settings) -> None:
             if document_folder_id is not None:
                 seg(document_folder_id)
             body = api.attributes("documents", {"name": name, "document_folder_id": document_folder_id})
-            document = api.item(await client.post(f"/organizations/{org}/relationships/documents", body))
+            created = await client.post(f"/organizations/{org}/relationships/documents", body)
+            document = api.item(api.require_id(created, "creating the document"))
             doc_id = document.get("id")
             result: dict[str, Any] = {"document": document}
             if content and doc_id:
@@ -249,7 +250,9 @@ def register(mcp: FastMCP, settings: Settings) -> None:
                     "document-sections", {"resource_type": SECTION_TYPES["text"], "content": content}
                 )
                 try:
-                    section = await client.post(_sections_path(doc_id), section_body)
+                    section = api.require_id(
+                        await client.post(_sections_path(doc_id), section_body), "adding the section"
+                    )
                 except (api.ApiError, ToolInputError) as exc:
                     return _partial(
                         result,
@@ -260,7 +263,7 @@ def register(mcp: FastMCP, settings: Settings) -> None:
                     )
                 result["section"] = _section((section or {}).get("data") or {})
                 try:
-                    await client.patch(f"/documents/{seg(doc_id)}/publish")
+                    api.require_id(await client.patch(f"/documents/{seg(doc_id)}/publish"), "publishing")
                 except (api.ApiError, ToolInputError) as exc:
                     return _partial(
                         result,
@@ -362,6 +365,7 @@ def register(mcp: FastMCP, settings: Settings) -> None:
 
         async def handler(client: api.ITGlueClient):
             payload = await client.post(_sections_path(document_id), api.attributes("document-sections", values))
+            api.require_id(payload, "adding the section")
             return _section((payload or {}).get("data") or {})
 
         return await run(settings, handler)
