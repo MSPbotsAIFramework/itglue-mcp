@@ -141,6 +141,7 @@ class ITGlueClient:
 
     def __init__(self, creds: Credentials, settings: Settings, transport: httpx.AsyncBaseTransport | None = None):
         self._settings = settings
+        self.write_sent = False  # True once a write got a success answer
         self._http = httpx.AsyncClient(
             base_url=creds.base_url,
             headers={"x-api-key": creds.api_key, "Accept": JSONAPI, "User-Agent": "mspbots-itglue-mcp/1.0"},
@@ -202,20 +203,27 @@ class ITGlueClient:
                     True,
                     429,
                 )
-            if write and (response.status_code >= 500 or 300 <= response.status_code < 400):
+            if write and (response.status_code >= 500 or response.status_code == 408 or 300 <= response.status_code < 400):
                 raise unclear(f"IT Glue returned {response.status_code}", response.status_code)
             if response.status_code >= 400:
                 raise _status_to_error(response.status_code, _error_detail(response))
-            if write and strict_write and response.status_code != 204 and not response.content:
+            if write:
+                self.write_sent = True
+            if write and response.status_code != 204 and not response.content:
                 raise unclear(f"IT Glue answered {response.status_code} with an empty response")
             if response.status_code == 204 or not response.content:
+                if write and method.upper() != "DELETE" and not strict_write:
+                    raise unclear(f"IT Glue answered {response.status_code} with an empty response")
                 return None
             try:
-                return response.json()
+                parsed = response.json()
             except ValueError as exc:
                 if write:
                     raise unclear("IT Glue answered with a response that is not JSON") from exc
                 raise ApiError("upstream_error", "IT Glue returned a response that is not JSON.", True) from exc
+            if write and not isinstance(parsed, dict):
+                raise unclear("IT Glue answered with a response that is not a JSON object")
+            return parsed
 
     async def get(self, path: str, params: dict[str, Any] | None = None) -> dict[str, Any] | None:
         return await self.request("GET", path, params=params)
@@ -256,13 +264,31 @@ class GeneratedOpsClient:
     ):
         if self._creds.header_error:
             raise GeneratedOpsError(400, self._creds.header_error)
+        redact_vals = _body_secrets(json_body)
         try:
             async with ITGlueClient(self._creds, self._settings, self._transport) as client:
                 return await client.request(
                     method, path, params=params, body=json_body, retry=method.upper() == "GET", strict_write=strict_write
                 )
         except ApiError as exc:
-            raise GeneratedOpsError(exc.status or 502, exc.message) from exc
+            msg = exc.message
+            for v in redact_vals:
+                msg = msg.replace(v, "[redacted]")
+            raise GeneratedOpsError(exc.status or 502, msg) from exc
+
+
+_SECRET_KEY = re.compile(r"pass|secret|otp|token|key|pin|psk|credential", re.I)
+
+
+def _body_secrets(body: Any, key: str = "") -> list[str]:
+    """String values under secret-looking keys of a request body, to mask them if the vendor echoes them in an error."""
+    if isinstance(body, dict):
+        return [v for k, x in body.items() for v in _body_secrets(x, str(k))]
+    if isinstance(body, list):
+        return [v for x in body for v in _body_secrets(x, key)]
+    if isinstance(body, str) and len(body) >= 4 and _SECRET_KEY.search(key):
+        return [body]
+    return []
 
 
 # ---- JSON:API helpers -------------------------------------------------------

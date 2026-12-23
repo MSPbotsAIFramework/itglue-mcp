@@ -352,7 +352,7 @@ def render(data: Any, params: frozenset = frozenset(), strict: bool = True) -> s
     finally:
         _SECRET_TRAITS.reset(token)
     if len(text) > MAX_CHARS:
-        text = json.dumps({"truncated": True, "partial": text[:MAX_CHARS], "note": f"Cut at the size limit; {hint}."}, ensure_ascii=False)
+        text = json.dumps({"truncated": True, "partial": text[:MAX_CHARS], "note": f"Cut at the size limit; {hint}. If the page was already small, use a smaller page_size and read the following pages with page_number."}, ensure_ascii=False)
     return text
 
 

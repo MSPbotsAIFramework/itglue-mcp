@@ -209,3 +209,25 @@ async def test_non_json_answer_to_a_read_is_still_retryable(call):
     respx.get(f"{BASE}/organizations/1").mock(return_value=HTML)
     out = await call("get_organization", id="1")
     assert "not JSON" in str(out)
+
+
+@pytest.mark.parametrize("resp", [
+    lambda: httpx.Response(200),
+    lambda: httpx.Response(204),
+    lambda: httpx.Response(200, json=[1]),
+    lambda: httpx.Response(200, json={"data": "x"}),
+    lambda: httpx.Response(408),
+])
+@respx.mock
+async def test_handwritten_write_with_unreadable_answer_is_result_unknown(call, resp):
+    respx.post(f"{BASE}/organizations/1/relationships/locations").mock(side_effect=lambda r: resp())
+    out = await call("create_location", organization_id=1, name="x")
+    text = str(out)
+    assert "may already have been carried out" in text and "false" in text.lower()
+
+
+def test_body_secrets_picks_secret_named_values():
+    from itglue_mcp.api import _body_secrets
+
+    body = {"data": {"attributes": {"name": "n", "password": "SECRETPW1", "otp-secret": "ABCDEFG", "notes": "keep"}}}
+    assert sorted(_body_secrets(body)) == ["ABCDEFG", "SECRETPW1"]
