@@ -227,7 +227,8 @@ async def test_error_envelope(name):
                 return_value=httpx.Response(status, json={"message": "boom"}))
             data = json.loads(_text(await app.call_tool(name, _args(op))))
         assert data["error"]["code"] == code and data["error"]["http_status"] == status
-        assert data["error"]["retryable"] is (status != 404 and op["method"] == "GET")
+        # 429 was not carried out, so it can be sent again; an outage during a write leaves the outcome open
+        assert data["error"]["retryable"] is (status == 429 or (status == 500 and op["method"] == "GET"))
 
 
 def test_registry_complete_and_unique():
