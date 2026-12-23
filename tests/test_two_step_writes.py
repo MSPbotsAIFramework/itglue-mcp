@@ -231,3 +231,11 @@ def test_body_secrets_picks_secret_named_values():
 
     body = {"data": {"attributes": {"name": "n", "password": "SECRETPW1", "otp-secret": "ABCDEFG", "notes": "keep"}}}
     assert sorted(_body_secrets(body)) == ["ABCDEFG", "SECRETPW1"]
+
+
+@pytest.mark.parametrize("payload", [{}, {"data": []}, {"foo": 1}])
+@respx.mock
+async def test_handwritten_write_answer_without_record_is_result_unknown(call, payload):
+    respx.post(f"{BASE}/organizations/1/relationships/locations").mock(return_value=httpx.Response(200, json=payload))
+    out = str(await call("create_location", organization_id=1, name="x"))
+    assert "may already have been carried out" in out

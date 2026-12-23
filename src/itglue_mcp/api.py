@@ -223,6 +223,12 @@ class ITGlueClient:
                 raise ApiError("upstream_error", "IT Glue returned a response that is not JSON.", True) from exc
             if write and not isinstance(parsed, dict):
                 raise unclear("IT Glue answered with a response that is not a JSON object")
+            if write and not strict_write and method.upper() != "DELETE":
+                data = parsed.get("data")
+                if isinstance(data, list):
+                    data = data[0] if data else None
+                if not isinstance(data, dict):
+                    raise unclear("IT Glue answered without the changed record")
             return parsed
 
     async def get(self, path: str, params: dict[str, Any] | None = None) -> dict[str, Any] | None:
