@@ -10,6 +10,7 @@ Reference: IT Glue developer documentation (https://api.itglue.com/developer/).
 
 import asyncio
 import email.utils
+import re
 import time
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -95,11 +96,22 @@ def _status_to_error(status: int, detail: str) -> ApiError:
     return ApiError("upstream_error", f"IT Glue returned {status}. {detail}".strip(), status >= 500, status)
 
 
+def _text_snippet(response: httpx.Response) -> str:
+    """A short, tag-free piece of a non-JSON error body (a proxy or gateway page), so the reason is not lost."""
+    try:
+        text = response.text
+    except Exception:  # undecodable body
+        return ""
+    text = re.sub(r"<(script|style)\b.*?</\1>", " ", text, flags=re.IGNORECASE | re.DOTALL)
+    text = re.sub(r"<[^>]*>", " ", text)
+    return re.sub(r"\s+", " ", text).strip()[:200]
+
+
 def _error_detail(response: httpx.Response) -> str:
     try:
         body = response.json()
     except ValueError:
-        return ""
+        return _text_snippet(response)
     errors = body.get("errors") if isinstance(body, dict) else None
     if not isinstance(errors, list):
         return ""
@@ -134,6 +146,7 @@ class ITGlueClient:
             headers={"x-api-key": creds.api_key, "Accept": JSONAPI, "User-Agent": "mspbots-itglue-mcp/1.0"},
             timeout=httpx.Timeout(settings.read_timeout, connect=settings.connect_timeout),
             transport=transport,
+            follow_redirects=False,
         )
 
     async def __aenter__(self) -> "ITGlueClient":
@@ -150,6 +163,7 @@ class ITGlueClient:
         params: dict[str, Any] | None = None,
         body: Any = None,
         retry: bool = True,
+        strict_write: bool = False,
     ) -> dict[str, Any] | None:
         deadline = time.monotonic() + self._settings.call_budget_seconds
         write = method.upper() not in ("GET", "HEAD")
@@ -192,6 +206,8 @@ class ITGlueClient:
                 raise unclear(f"IT Glue returned {response.status_code}", response.status_code)
             if response.status_code >= 400:
                 raise _status_to_error(response.status_code, _error_detail(response))
+            if write and strict_write and response.status_code != 204 and not response.content:
+                raise unclear(f"IT Glue answered {response.status_code} with an empty response")
             if response.status_code == 204 or not response.content:
                 return None
             try:
@@ -228,12 +244,23 @@ class GeneratedOpsClient:
     def __init__(self, creds: Credentials, settings: Settings, transport: httpx.AsyncBaseTransport | None = None):
         self._creds, self._settings, self._transport = creds, settings, transport
 
-    async def request(self, method: str, path: str, *, params: dict[str, Any] | None = None, json_body: Any = None, **_: Any):
+    async def request(
+        self,
+        method: str,
+        path: str,
+        *,
+        params: dict[str, Any] | None = None,
+        json_body: Any = None,
+        strict_write: bool = False,
+        **_: Any,
+    ):
         if self._creds.header_error:
             raise GeneratedOpsError(400, self._creds.header_error)
         try:
             async with ITGlueClient(self._creds, self._settings, self._transport) as client:
-                return await client.request(method, path, params=params, body=json_body, retry=method.upper() == "GET")
+                return await client.request(
+                    method, path, params=params, body=json_body, retry=method.upper() == "GET", strict_write=strict_write
+                )
         except ApiError as exc:
             raise GeneratedOpsError(exc.status or 502, exc.message) from exc
 
