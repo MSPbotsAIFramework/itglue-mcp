@@ -201,3 +201,29 @@ def test_further_secret_field_names_are_not_returned(key):
 @pytest.mark.parametrize("key", ["pin-location", "primary-key", "keystone", "hockey", "passenger", "country-code"])
 def test_further_harmless_field_names_stay(key):
     assert key in generated.render({"data": {"attributes": {"traits": {key: "ok"}}}})
+
+
+@pytest.mark.parametrize("kind", ["password-folder", "Password Folder", "password-folders", "Password Folders", "password_folder"])
+def test_a_password_folder_never_carries_its_name(kind):
+    for attrs in ({"resource-type-name": kind}, {"asset-type": kind}, {"tags": [kind]}, {"kind": kind}):
+        out = generated.render({"included": [related("70", **attrs), {"id": "71", "type": "related-items", "attributes": {"name": "Runbook"}}]})
+        assert "HELD" not in out and "Runbook" in out
+    assert "HELD" not in generated.render({"data": {"attributes": {"traits": [{"name": "HELD", "kind": kind, "value": "HELD"}]}}})
+    assert "HELD" not in generated.render({"included": [{"id": "5", "type": kind, "attributes": {"name": "HELD"}}]})
+
+
+def test_a_related_item_whose_link_points_at_a_password_folder_is_held():
+    item = {"id": "8", "type": "related-items", "attributes": {"resource-name": "HELD"},
+            "relationships": {"resource": {"data": {"type": "password-folders", "id": "9"}}}}
+    assert "HELD" not in generated.render({"included": [item]})
+
+
+def test_the_generated_tools_say_they_are_not_tested_live():
+    from mcp.server.fastmcp import FastMCP
+
+    assert generated.UNTESTED is True
+    mcp = FastMCP("t")
+    generated.register(mcp, lambda: None, check_grant=lambda *_: None, existing={"itglue_get_users"})
+    tools = {t.name: t.description for t in mcp._tool_manager.list_tools()}
+    assert tools and "itglue_get_users" not in tools
+    assert all("[not yet tested with a live account]" in d for d in tools.values())

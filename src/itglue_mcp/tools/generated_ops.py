@@ -1,8 +1,9 @@
 """Generated from the vendor OpenAPI spec by t725 gen_tools.py. Do not edit by hand."""
 SPEC_VERSION = 'developer-docs-2026-12-22'
-# Never returned, whatever a call asks to include: password entries and attachments (reading them is not served here), and
+# Never returned, whatever a call asks to include: password entries, password folders and attachments (reading them is not served here), and
 # values stored under a name like a secret. What only describes a password entry (when it changed, its category) stays.
-DROP_TYPES = ("password", "attachment")
+DROP_TYPES = ("password", "attachment", "passwordfolder")
+UNTESTED = True
 DROP_PATTERN = (
     r"^(?!password[-_](updated|category|folder)|(.*[-_])?passwords?[-_]count).*"
     r"(pass[-_]?(word|wd|phrase|code)|pwd|secret|token|api[-_]?key|credential|psk|recovery[-_]?key|"
