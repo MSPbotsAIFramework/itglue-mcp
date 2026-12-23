@@ -423,13 +423,14 @@ async def test_delete_attachment_missing_credentials(call):
 
 
 @respx.mock
-async def test_delete_attachment_retries_rate_limit_then_succeeds(call):
+async def test_delete_attachment_is_sent_once_on_rate_limit(call):
     route = respx.delete(f"{BASE}/documents/40/relationships/attachments").mock(
         side_effect=[httpx.Response(429, headers={"Retry-After": "0"}), httpx.Response(204)]
     )
     out = await call("delete_attachment", resource_type="documents", resource_id=40, attachment_id=7)
-    assert out == {"id": "7", "deleted": True}
-    assert route.call_count == 2
+    assert out["error"]["code"] == "rate_limited" and out["error"]["retryable"] is True
+    assert "Nothing was changed" in out["error"]["message"]
+    assert route.call_count == 1
 
 
 @respx.mock

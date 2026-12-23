@@ -89,6 +89,7 @@ async def run(settings: Settings, handler: Handler, secrets: Iterable[str | None
         return _json.error("not_configured", f"No IT Glue credentials. Send the {API_KEY_HEADER} header.")
     if creds.header_error:
         return _json.error("invalid_argument", creds.header_error)
+    client = None
     try:
         async with ITGlueClient(creds, settings) as client:
             result = await handler(client)
@@ -102,6 +103,13 @@ async def run(settings: Settings, handler: Handler, secrets: Iterable[str | None
             log.error("unexpected error in tool handler: %s", type(exc).__name__)
         else:
             log.exception("unexpected error in tool handler")
+        if client is not None and client.write_sent:
+            return _json.error(
+                "upstream_error",
+                "Result unknown: IT Glue answered a change in a form this tool could not read. The change may already have been "
+                "carried out. Check in IT Glue first; do not run it again before that.",
+                False,
+            )
         return _json.error("upstream_error", "Unexpected error while calling IT Glue.", True)
     return result if isinstance(result, str) else _json.dump(result)
 

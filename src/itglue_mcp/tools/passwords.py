@@ -173,22 +173,30 @@ def register(mcp: FastMCP, settings: Settings) -> None:
             path = f"/organizations/{seg(organization_id)}/relationships/passwords"
             if password_folder_id is not None:
                 seg(password_folder_id)
-            created = api.item(await client.post(path, api.attributes("passwords", values)), drop=SECRET_FIELDS)
+            posted = api.require_id(await client.post(path, api.attributes("passwords", values)), "creating the entry")
+            created = api.item(posted, drop=SECRET_FIELDS)
             if password_folder_id is None or str(created.get("password_folder_id")) == str(password_folder_id):
                 return created
             # PRD-22427: IT Glue may ignore the folder on create, so move the new entry with one follow-up update.
             try:
-                moved = await client.patch(
-                    f"/passwords/{seg(created.get('id'))}",
-                    api.attributes("passwords", {"password_folder_id": password_folder_id}),
-                    {"show_password": "false"},
+                moved = api.require_id(
+                    await client.patch(
+                        f"/passwords/{seg(created.get('id'))}",
+                        api.attributes("passwords", {"password_folder_id": password_folder_id}),
+                        {"show_password": "false"},
+                    ),
+                    "moving the entry",
                 )
             except (api.ApiError, ToolInputError) as exc:
                 # The entry exists: report it instead of an error so a retry does not create a duplicate.
-                code = getattr(exc, "code", "invalid_argument")
-                created["warning"] = (
-                    f"Created at the organization's top level; moving it into folder {password_folder_id} "
-                    f"failed: {code}. Use update_password with password_folder_id to move it."
+                created["failed_step"] = "moving the entry into the folder"
+                created["retryable"] = isinstance(exc, api.ApiError) and exc.status == 429
+                created["warning"] = api.step_failure(
+                    exc,
+                    f"moving it into folder {password_folder_id}",
+                    f"the entry is at the organization's top level; check it with search_passwords, "
+                    f"then call update_password with id {created.get('id')} and password_folder_id "
+                    f"{password_folder_id}. Do not create the entry again.",
                 )
                 return created
             return api.item(moved, drop=SECRET_FIELDS)
