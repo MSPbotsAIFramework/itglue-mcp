@@ -49,41 +49,128 @@ def error_envelope(code: str, message: str, retryable: bool = False, status: int
     return json.dumps({"error": err}, ensure_ascii=False)
 
 
-def _held(o: Any) -> bool:
-    """A record of a withheld kind, or a link that names one."""
+_FREE_TEXT = re.compile(r"^(name|title|description|notes?|content|body|summary|subject|label|text|value|display)$|^(?!.*(type|kind|class|category|resource|asset|item)).*name$")
+_COUNT = re.compile(r"count|total", re.IGNORECASE)
+_KIND_KEYS = frozenset(("kind", "field_kind", "field_type", "fieldtype"))
+
+
+def _norm(v: str) -> str:
+    return re.sub(r"[\s_-]+", "", re.split(r"::|/", v.strip().rstrip("/"))[-1]).lower()
+
+
+def _is_kind(v: Any) -> bool:
+    """True when a value names a withheld kind: any case, singular or plural, spaces, hyphens or underscores."""
+    n = _norm(v) if isinstance(v, str) else ""
+    return bool(n) and n.removesuffix("s") in DROP_TYPES
+
+
+def _held(o: Any, refs: frozenset = frozenset()) -> bool:
+    """A record of a withheld kind (whatever key says so), or a link that names one."""
     if not DROP_TYPES or not isinstance(o, dict):
         return False
     attrs = o.get("attributes")
-    kinds = [o.get("type"), *(x.get(k) for x in (o, attrs) if isinstance(x, dict) for k in ("resource-type", "resource_type"))]
-    return any(isinstance(k, str) and k.lower().removesuffix("s") in DROP_TYPES for k in kinds)
+    if _norm(str(o.get("type") or "")).removesuffix("s") == "flexibleassetfield":  # a field definition, not an entry
+        return False
+    rels = o.get("relationships") if _norm(str(o.get("type") or "")).startswith("relateditem") else None
+    for rel in rels.values() if isinstance(rels, dict) else ():
+        t = rel.get("data") if isinstance(rel, dict) else None
+        if isinstance(t, dict) and _is_kind(t.get("type")):
+            return True
+    if refs and "attributes" not in o and (str(o.get("type")).lower(), str(o.get("id"))) in refs:
+        return True
+    for d in (o, attrs):
+        if isinstance(d, dict):
+            for k, v in d.items():
+                if _FREE_TEXT.match(re.sub(r"[\s-]+", "_", str(k)).lower()):
+                    continue
+                if _is_kind(v) or (isinstance(v, list) and any(_is_kind(x) for x in v)):
+                    return True
+                if isinstance(v, dict) and k != "attributes" and any(_is_kind(x) for x in v.values()):
+                    return True
+    return False
 
 
-def slim(o: Any, depth: int = 0) -> Any:
+def _refs(o: Any, out: set) -> set:
+    """(type, id) of every record of a withheld kind found anywhere, so references to it can go as well."""
+    if isinstance(o, dict):
+        if _held(o) and o.get("id") is not None and isinstance(o.get("type"), str):
+            out.add((o["type"].lower(), str(o["id"])))
+        for v in o.values():
+            _refs(v, out)
+    elif isinstance(o, list):
+        for v in o:
+            _refs(v, out)
+    return out
+
+
+# Custom asset fields come back as {name: value} without the field type, so a secret is recognised by its name.
+_SECRET_WORDS = frozenset(("pw", "pwd", "pass", "passwd", "passcode", "passphrase", "pin", "psk", "secret", "secrets", "token",
+                           "credential", "credentials", "cred", "creds", "otp", "totp", "mfa"))
+_KEY_PREFIX = frozenset(("ssh", "access", "wifi", "wpa", "wep", "wlan", "api", "private", "secret", "auth", "vpn", "license", "licence",
+                         "master", "shared", "signing", "recovery", "encryption", "security", "session", "activation", "product", "bitlocker"))
+_NOT_SECRET_KEY = frozenset(("primary", "foreign", "sort", "hot", "short", "shortcut", "partition", "composite", "natural"))
+_COMPACT = re.compile(r"(pw|pwd|passwd|psk)$|^(admin|user|device|sim|card|door|alarm|root)pin$|^(" + "|".join(sorted(_KEY_PREFIX)) + r")key$|snmpcommunity|passkey$|communitystring")
+
+
+def _secret_name(key: str) -> bool:
+    spaced = re.sub(r"([a-z0-9])([A-Z])", r"\1 \2", key)
+    words = [w for w in re.split(r"[^a-z0-9]+", spaced.lower()) if w]
+    if any(w in _SECRET_WORDS and not (w == "pin" and words[-1] in ("location", "count", "locations")) for w in words):
+        return True
+    if "community" in words and ("snmp" in words or len(words) == 1):
+        return True
+    if any(a in _KEY_PREFIX and b in ("key", "keys") for a, b in zip(words, words[1:])):
+        return True
+    if words and words[-1] in ("key", "keys") and (len(words) == 1 or not set(words[:-1]) & _NOT_SECRET_KEY):
+        return True
+    if words and words[-1] in ("file", "pair") and "key" in words[:-1] or words[:1] in (["keyfile"], ["keypair"]):
+        return True
+    if "combination" in words or "bearer" in words or ("snmp" in words and any(w.startswith(("v3", "auth", "priv")) or w in ("auth", "priv") for w in words)):
+        return True
+    if words and words[-1] in ("code", "codes") and set(words[:-1]) & {"security", "door", "alarm", "lockbox", "safe", "gate", "entry", "access", "unlock"}:
+        return True
+    if words and words[-1] in ("code", "codes") and words[0] in ("recovery", "backup", "2fa", "pairing", "unlock", "puk"):
+        return True
+    if "puk" in words or "community" in words and words[-1] in ("string", "name"):
+        return True
+    return len(words) == 1 and bool(_COMPACT.search(words[0]))
+
+
+def slim(o: Any, depth: int = 0, refs: frozenset = frozenset(), traits: bool = False) -> Any:
     """Drop DROP_FIELDS and empty values, cap long strings and lists so responses stay small."""
-    if _held(o):
+    if _held(o, refs):
         return None
     if isinstance(o, dict):
         out = {}
-        hide = any(str(k).lower() in _PAIR_NAMES and isinstance(v, str) and DROP_PATTERN.search(re.sub(r"[\s-]+", "_", v.strip()))
+        lost = "data" in o and (_held(o["data"], refs) or (isinstance(o["data"], list) and any(_held(x, refs) for x in o["data"])))
+        hide = any(str(k).lower() in _PAIR_NAMES and isinstance(v, str)
+                   and (DROP_PATTERN.search(re.sub(r"[\s-]+", "_", v.strip())) or (traits and _secret_name(v)))
                    for k, v in o.items())
+        hide = hide or any(str(k).lower().replace("-", "_") in _KIND_KEYS and _is_kind_password(v) for k, v in o.items())
         for k, v in o.items():
             key = str(k).lower()
-            if key in DROP_FIELDS or DROP_PATTERN.search(key) or (hide and key in _PAIR_VALUES):
+            if key in DROP_FIELDS or DROP_PATTERN.search(key) or (hide and key in _PAIR_VALUES) or (traits and _secret_name(str(k))):
                 continue
-            v = slim(v, depth + 1)
+            if lost and key == "meta" and isinstance(v, dict):
+                v = {m: n for m, n in v.items() if not _COUNT.search(str(m))}  # a count would still tell what was there
+            v = slim(v, depth + 1, refs, traits or key == "traits")
             if v is None or v == "" or v == [] or v == {}:
                 continue
             out[k] = v
         return out
     if isinstance(o, list):
-        o = [v for v in o if not _held(v)]
-        items = [slim(v, depth + 1) for v in o[:MAX_ITEMS]]
+        o = [v for v in o if not _held(v, refs)]
+        items = [slim(v, depth + 1, refs, traits) for v in o[:MAX_ITEMS]]
         if len(o) > MAX_ITEMS:
             items.append({"_truncated": f"{len(o) - MAX_ITEMS} more items omitted"})
         return items
     if isinstance(o, str) and len(o) > MAX_STR:
         return o[:MAX_STR] + "…"
     return o
+
+
+def _is_kind_password(v: Any) -> bool:
+    return isinstance(v, str) and _norm(v).removesuffix("s") == "password"
 
 
 def _deep(prefix: str, v: Any, out: dict) -> None:
@@ -101,7 +188,7 @@ def _deep(prefix: str, v: Any, out: dict) -> None:
 
 
 def render(data: Any) -> str:
-    text = json.dumps(slim(data), ensure_ascii=False, separators=(",", ":"))
+    text = json.dumps(slim(data, refs=frozenset(_refs(data, set()))), ensure_ascii=False, separators=(",", ":"))
     if len(text) > MAX_CHARS:
         text = json.dumps({"truncated": True, "partial": text[:MAX_CHARS]}, ensure_ascii=False)
     return text
