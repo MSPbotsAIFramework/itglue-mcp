@@ -36,6 +36,34 @@ class ApiError(Exception):
         return self.message
 
 
+def unclear(why: str, status: int | None = None) -> ApiError:
+    """A write was sent and its outcome is unknown: say so, and never invite a blind repeat."""
+    return ApiError(
+        "upstream_error",
+        f"Result unknown: {why}. The change may already have been carried out. "
+        "Check in IT Glue first; do not run it again before that.",
+        False,
+        status,
+    )
+
+
+def is_unclear(exc: ApiError) -> bool:
+    """True when a write failed in a way that does not show whether it was carried out."""
+    return exc.status is None or exc.status >= 500 or 300 <= exc.status < 400 or exc.status == 408
+
+
+def step_failure(exc: Exception, step: str, finish: str) -> str:
+    """Text for a follow-up step that failed after an earlier step had succeeded."""
+    if isinstance(exc, ApiError) and exc.status == 429:
+        state = "was not carried out (rate limit, 429); it can be sent again shortly"
+    elif isinstance(exc, ApiError) and is_unclear(exc):
+        state = "may or may not have been carried out; check in IT Glue first, do not repeat it blindly"
+    else:
+        detail = str(exc) or type(exc).__name__
+        state = f"was refused: {detail}"
+    return f"The earlier step succeeded, but {step} {state}. To finish: {finish}"
+
+
 def _status_to_error(status: int, detail: str) -> ApiError:
     if status in (401, 403):
         return ApiError(
@@ -114,6 +142,8 @@ class ITGlueClient:
         retry: bool = True,
     ) -> dict[str, Any] | None:
         deadline = time.monotonic() + self._settings.call_budget_seconds
+        write = method.upper() not in ("GET", "HEAD")
+        retry = retry and not write  # a write is sent once; resending could repeat it
         headers = {"Content-Type": JSONAPI} if body is not None else None
         clean = {k: v for k, v in (params or {}).items() if v is not None and v != ""}
         attempt = 0
@@ -125,8 +155,12 @@ class ITGlueClient:
                     attempt += 1
                     await asyncio.sleep(min(2.0**attempt, MAX_BACKOFF))
                     continue
+                if write:
+                    raise unclear("IT Glue did not respond in time") from exc
                 raise ApiError("upstream_error", "IT Glue did not respond in time.", True) from exc
             except httpx.HTTPError as exc:
+                if write and not isinstance(exc, httpx.ConnectError):
+                    raise unclear(f"the connection failed ({type(exc).__name__})") from exc
                 raise ApiError("upstream_error", f"Could not reach IT Glue: {type(exc).__name__}.", True) from exc
 
             if retry and response.status_code in RETRY_STATUSES and attempt < self._settings.max_retries:
@@ -136,6 +170,16 @@ class ITGlueClient:
                     await asyncio.sleep(wait)
                     continue
 
+            if write and response.status_code == 429:
+                raise ApiError(
+                    "rate_limited",
+                    "Not carried out: IT Glue rate limit reached (429). Nothing was changed. "
+                    "Wait a moment, then it can be sent again.",
+                    True,
+                    429,
+                )
+            if write and (response.status_code >= 500 or 300 <= response.status_code < 400):
+                raise unclear(f"IT Glue returned {response.status_code}", response.status_code)
             if response.status_code >= 400:
                 raise _status_to_error(response.status_code, _error_detail(response))
             if response.status_code == 204 or not response.content:

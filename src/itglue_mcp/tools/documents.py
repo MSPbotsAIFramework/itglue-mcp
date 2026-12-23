@@ -22,6 +22,7 @@ from ._common import (
     Offset,
     PageNumber,
     PageSize,
+    ToolInputError,
     locate,
     run,
     seg,
@@ -44,6 +45,14 @@ SectionLimit = Annotated[
 
 DocumentId = Annotated[int, Field(description="Document ID.")]
 LooseDocumentId = Annotated[int | str, Field(description="Document ID (a numeric string is accepted).")]
+
+
+def _partial(result: dict[str, Any], step: str, finish: str, exc: Exception) -> dict[str, Any]:
+    """Keep the created document in the answer when a later step failed, so nobody creates it twice."""
+    result["failed_step"] = step
+    result["retryable"] = isinstance(exc, api.ApiError) and exc.status == 429
+    result["warning"] = api.step_failure(exc, step, finish)
+    return result
 
 
 def _sections_path(document_id: object) -> str:
@@ -239,9 +248,27 @@ def register(mcp: FastMCP, settings: Settings) -> None:
                 section_body = api.attributes(
                     "document-sections", {"resource_type": SECTION_TYPES["text"], "content": content}
                 )
-                section = await client.post(_sections_path(doc_id), section_body)
+                try:
+                    section = await client.post(_sections_path(doc_id), section_body)
+                except (api.ApiError, ToolInputError) as exc:
+                    return _partial(
+                        result,
+                        "adding the content section",
+                        f"check list_document_sections for document {doc_id}, then add the content with "
+                        f"create_document_section and call publish_document. Do not create the document again.",
+                        exc,
+                    )
                 result["section"] = _section((section or {}).get("data") or {})
-                await client.patch(f"/documents/{seg(doc_id)}/publish")
+                try:
+                    await client.patch(f"/documents/{seg(doc_id)}/publish")
+                except (api.ApiError, ToolInputError) as exc:
+                    return _partial(
+                        result,
+                        "publishing",
+                        f"call publish_document with document_id {doc_id} (the content section is already added). "
+                        "Do not create the document again.",
+                        exc,
+                    )
                 result["published"] = True
             return result
 

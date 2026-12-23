@@ -1,0 +1,107 @@
+# Copyright 2026 MSPbots.ai
+# SPDX-License-Identifier: Apache-2.0
+"""Tools that write twice keep the first result when the second write fails, and say how to finish."""
+
+import httpx
+import pytest
+import respx
+
+from conftest import BASE
+
+pytestmark = pytest.mark.usefixtures("creds")
+
+DOC = {"data": {"id": "9", "type": "documents", "attributes": {"name": "d"}}}
+SECTION = {"data": {"id": "5", "type": "document-sections", "attributes": {}}}
+PASSWORD = {"data": {"id": "7", "type": "passwords", "attributes": {"name": "p"}}}
+
+OUTCOMES = {
+    "429": (lambda: httpx.Response(429), True, "was not carried out"),
+    "500": (lambda: httpx.Response(500), False, "may or may not have been carried out"),
+    "timeout": (lambda: httpx.ReadTimeout("slow"), False, "may or may not have been carried out"),
+}
+
+
+def respond(kind):
+    def side_effect(request):
+        if kind == "timeout":
+            raise httpx.ReadTimeout("slow", request=request)
+        return httpx.Response(int(kind))
+
+    return side_effect
+
+
+@pytest.mark.parametrize("kind", OUTCOMES)
+@respx.mock
+async def test_create_document_keeps_the_document_when_the_section_fails(call, kind):
+    respx.post(f"{BASE}/organizations/1/relationships/documents").mock(return_value=httpx.Response(201, json=DOC))
+    section = respx.post(f"{BASE}/documents/9/relationships/sections").mock(side_effect=respond(kind))
+    publish = respx.patch(f"{BASE}/documents/9/publish").mock(return_value=httpx.Response(200, json=DOC))
+    out = await call("create_document", organization_id=1, name="d", content="<p>x</p>")
+    assert section.call_count == 1 and publish.call_count == 0
+    assert out["document"]["id"] == "9" and "section" not in out
+    assert out["failed_step"] == "adding the content section"
+    assert out["retryable"] is OUTCOMES[kind][1] and OUTCOMES[kind][2] in out["warning"]
+    assert "create_document_section" in out["warning"] and "publish_document" in out["warning"]
+
+
+@pytest.mark.parametrize("kind", OUTCOMES)
+@respx.mock
+async def test_create_document_keeps_the_section_when_publishing_fails(call, kind):
+    respx.post(f"{BASE}/organizations/1/relationships/documents").mock(return_value=httpx.Response(201, json=DOC))
+    respx.post(f"{BASE}/documents/9/relationships/sections").mock(return_value=httpx.Response(201, json=SECTION))
+    publish = respx.patch(f"{BASE}/documents/9/publish").mock(side_effect=respond(kind))
+    out = await call("create_document", organization_id=1, name="d", content="<p>x</p>")
+    assert publish.call_count == 1
+    assert out["document"]["id"] == "9" and out["section"]["id"] == "5" and "published" not in out
+    assert out["failed_step"] == "publishing" and "publish_document" in out["warning"]
+    assert out["retryable"] is OUTCOMES[kind][1] and OUTCOMES[kind][2] in out["warning"]
+
+
+@pytest.mark.parametrize("kind", OUTCOMES)
+@respx.mock
+async def test_create_password_keeps_the_entry_when_the_move_fails(call, kind):
+    respx.post(f"{BASE}/organizations/1/relationships/passwords").mock(return_value=httpx.Response(201, json=PASSWORD))
+    move = respx.patch(f"{BASE}/passwords/7").mock(side_effect=respond(kind))
+    out = await call("create_password", organization_id=1, name="p", password="s3cr3t-x", password_folder_id=4)
+    assert move.call_count == 1
+    assert out["id"] == "7" and out["failed_step"] == "moving the entry into the folder"
+    assert out["retryable"] is OUTCOMES[kind][1] and OUTCOMES[kind][2] in out["warning"]
+    assert "update_password" in out["warning"] and "s3cr3t-x" not in str(out)
+
+
+@respx.mock
+async def test_create_document_refused_second_step_reports_the_reason(call):
+    respx.post(f"{BASE}/organizations/1/relationships/documents").mock(return_value=httpx.Response(201, json=DOC))
+    respx.post(f"{BASE}/documents/9/relationships/sections").mock(
+        return_value=httpx.Response(422, json={"errors": [{"detail": "content is too long"}]})
+    )
+    out = await call("create_document", organization_id=1, name="d", content="x")
+    assert out["document"]["id"] == "9" and "content is too long" in out["warning"] and out["retryable"] is False
+
+
+@pytest.mark.parametrize("method", ["POST", "PATCH", "DELETE"])
+@pytest.mark.parametrize("kind", OUTCOMES)
+@respx.mock
+async def test_a_write_is_sent_once(call, method, kind):
+    route = respx.route(method=method).mock(side_effect=respond(kind))
+    if method == "POST":
+        out = await call("create_document", organization_id=1, name="d")
+    elif method == "PATCH":
+        out = await call("publish_document", document_id=9)
+    else:
+        out = await call("delete_document_section", document_id=9, section_id=5)
+    assert route.call_count == 1 and "error" in out
+    assert out["error"]["retryable"] is OUTCOMES[kind][1]
+    if kind != "429":
+        assert "Check in IT Glue first" in out["error"]["message"]
+    else:
+        assert "Nothing was changed" in out["error"]["message"]
+
+
+@respx.mock
+async def test_reads_are_still_retried(call):
+    route = respx.get(f"{BASE}/organizations/1/relationships/document_folders").mock(
+        side_effect=[httpx.Response(429), httpx.Response(200, json={"data": [], "meta": {}})]
+    )
+    out = await call("list_document_folders", organization_id=1)
+    assert route.call_count == 2 and "error" not in out

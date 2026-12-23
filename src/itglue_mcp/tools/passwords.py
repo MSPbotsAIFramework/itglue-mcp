@@ -185,10 +185,14 @@ def register(mcp: FastMCP, settings: Settings) -> None:
                 )
             except (api.ApiError, ToolInputError) as exc:
                 # The entry exists: report it instead of an error so a retry does not create a duplicate.
-                code = getattr(exc, "code", "invalid_argument")
-                created["warning"] = (
-                    f"Created at the organization's top level; moving it into folder {password_folder_id} "
-                    f"failed: {code}. Use update_password with password_folder_id to move it."
+                created["failed_step"] = "moving the entry into the folder"
+                created["retryable"] = isinstance(exc, api.ApiError) and exc.status == 429
+                created["warning"] = api.step_failure(
+                    exc,
+                    f"moving it into folder {password_folder_id}",
+                    f"the entry is at the organization's top level; check it with search_passwords, "
+                    f"then call update_password with id {created.get('id')} and password_folder_id "
+                    f"{password_folder_id}. Do not create the entry again.",
                 )
                 return created
             return api.item(moved, drop=SECRET_FIELDS)
